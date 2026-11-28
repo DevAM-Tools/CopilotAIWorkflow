@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>CSharpStyleChecker.CodeFixes</RootNamespace>
+    <AssemblyName>CSharpStyleChecker.CodeFixes</AssemblyName>
+    <LangVersion>14</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <ApplyCSharpStyleChecker>false</ApplyCSharpStyleChecker>
+    <DefineConstants>$(DefineConstants);CSHARP_STYLE_CHECKER_CODEFIXES</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CSharpStyleChecker.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\CSharpStyleChecker\Helpers\LineLengthConfig.cs" Link="Helpers\LineLengthConfig.cs" />
+    <Compile Include="..\CSharpStyleChecker\Helpers\LineMasking.cs" Link="Helpers\LineMasking.cs" />
+  </ItemGroup>
+</Project>

@@ -8,13 +8,20 @@ Package release notes (full detail):
 
 | Package | Version | Changelog |
 |---------|---------|-----------|
-| CSharpStyleChecker | 3.0.1 | [Package changelog](src/CSharpStyleChecker/CHANGELOG.md#301) |
+| CSharpStyleChecker | 3.1.0 | [Package changelog](src/CSharpStyleChecker/CHANGELOG.md#310) |
 | ExitPointGaps | 1.1.2 | [src/ExitPointGaps/CHANGELOG.md](src/ExitPointGaps/CHANGELOG.md) |
 | ReqTrace | 0.2.0 | [src/ReqTrace/CHANGELOG.md](src/ReqTrace/CHANGELOG.md) |
 | InvariantStringHelper | 1.0.0 (unchanged) | [src/InvariantStringHelper/CHANGELOG.md](src/InvariantStringHelper/CHANGELOG.md) |
 
 ### Workflow kit
 
+- Run the workflows in [Google Antigravity](README.md#google-antigravity-usage-vs-code-extension) (VS Code extension,
+  IDE, App, CLI). An always-on rule maps the tools, and `.agents/skills.json` adds the shared `.claude/skills/`
+  pointers, so `/workflow-plan` and the other skills work without a second copy.
+- **Rule change** Injected `SKILL.md`, `.cursor/commands/*.md`, `.agents/rules/*.md`, and `.cursor/rules/*.mdc` files
+  cite repository paths from the repo root in backticks without `../`, preventing workspace-escaping reads and
+  Agent Skills sandbox rejections; `.github/prompts/*.prompt.md` uses relative Markdown links inside `.github/`.
+  C# line-length formatting commands move from `tech-solution.md` into `tech-csharp.md`.
 - Select multiple TUnit classes or methods with [segment alternatives](.github/skills/tech-tunit.md#commands).
 - Keep deliberate process crashes [free of OS dialogs](.github/skills/tech-test.md#host-safety) during tests.
 - **Rule change** Diagrams are SVG by default. Mermaid stays for a straight chain or simple tree of at most 6 nodes.
@@ -25,12 +32,11 @@ Package release notes (full detail):
   or finding and 3 per file. Before: plans and reviews drew Mermaid only.
   [When a picture earns its place](.github/skills/tech-docs-templates.md#diagrams).
 
-- **Rule change** The shared line limit is 120 characters, including C#, Rust and Python.
-  Apply the Roslynator fix after C# edits. Verify formatting and build in full review.
-  [Commands](.github/skills/tech-solution.md#c-line-length).
+- **Rule change** The shared line limit is 120 characters, including C#, Rust and Python. C# line-length formatting uses `CSharpStyleChecker` `3.1.0` (`3.*`) directly via `dotnet format analyzers App.csproj --no-restore --diagnostics CSC001` and verifies with `dotnet build App.csproj -c Release --no-restore` (before: separate `Roslynator.Formatting.Analyzers` `RCS0056` package, extra `.editorconfig` keys, and a second `--verify-no-changes` pass). [Commands](.github/skills/tech-csharp.md#line-length-and-formatting).
 
 ### Packages
 
+- CSharpStyleChecker 3.1.0 bundles a built-in `CSC001` Roslyn `CodeFixProvider` and multi-pass `FixAllProvider` (`CSharpStyleChecker.CodeFixes.dll` under `analyzers/dotnet/cs/`) wrapping C# code constructs and safe standalone `//` / `///` prose comments behind a fail-closed AST/token/XML-doc/trivia equivalence gate; replaces `Roslynator.Formatting.Analyzers` ([decision record](docs/decisions/csc001-codefix-packaging.md)).
 - CSharpStyleChecker 3.0.1 fixes CSC009 false positives when `+` joins interpolated segments in one invariant handler call.
 - CSharpStyleChecker 3.0.0 lowers the CSC001 default from 130 to 120 visible characters. Explicit limits still apply.
 - Each package releases on its own version line and packs alone: `dotnet pack src/{Project}/{Project}.csproj -c Release`. `Directory.Build.props` sets no shared version; each package ships its own `PACKAGE_README.md` instead of the shared one. Steps: [docs/guides/release-a-package.md](docs/guides/release-a-package.md).

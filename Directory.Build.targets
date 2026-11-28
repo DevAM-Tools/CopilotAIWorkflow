@@ -3,16 +3,22 @@
     <!-- netstandard2.0+ and .NET Core App consumers (incl. source generators). -->
     <_CscConsumerTargetFramework Condition="'$(_CscConsumerTargetFramework)' == '' and '$(TargetFrameworkIdentifier)' == '.NETStandard' and $([MSBuild]::VersionGreaterThanOrEquals($([MSBuild]::GetTargetFrameworkVersion('$(TargetFramework)')), '2.0'))">true</_CscConsumerTargetFramework>
     <_CscConsumerTargetFramework Condition="'$(_CscConsumerTargetFramework)' == '' and '$(TargetFrameworkIdentifier)' == '.NETCoreApp'">true</_CscConsumerTargetFramework>
-    <ApplyCSharpStyleChecker Condition="'$(ApplyCSharpStyleChecker)' == '' and '$(_CscConsumerTargetFramework)' == 'true' and '$(MSBuildProjectName)' != 'CSharpStyleChecker' and '$(MSBuildProjectName)' != 'CSharpStyleChecker.Tests' and '$(MSBuildProjectName)' != 'ExitPoints' and '$(MSBuildProjectName)' != 'ExitPoints.Tests'">true</ApplyCSharpStyleChecker>
+    <ApplyCSharpStyleChecker Condition="'$(ApplyCSharpStyleChecker)' == '' and '$(_CscConsumerTargetFramework)' == 'true' and '$(MSBuildProjectName)' != 'CSharpStyleChecker' and '$(MSBuildProjectName)' != 'CSharpStyleChecker.CodeFixes' and '$(MSBuildProjectName)' != 'CSharpStyleChecker.Tests' and '$(MSBuildProjectName)' != 'ExitPoints' and '$(MSBuildProjectName)' != 'ExitPoints.Tests'">true</ApplyCSharpStyleChecker>
     <CSharpStyleCheckerProjectPath>$(MSBuildThisFileDirectory)src\CSharpStyleChecker\CSharpStyleChecker.csproj</CSharpStyleCheckerProjectPath>
+    <CSharpStyleCheckerCodeFixesProjectPath>$(MSBuildThisFileDirectory)src\CSharpStyleChecker.CodeFixes\CSharpStyleChecker.CodeFixes.csproj</CSharpStyleCheckerCodeFixesProjectPath>
   </PropertyGroup>
   <!--
-    One ProjectReference builds the analyzer once and passes CSharpStyleChecker.dll to the compiler.
-    A nested MSBuild task before CoreCompile would repeat that build for every consumer.
+    ProjectReferences pass CSharpStyleChecker.dll (compiler analyzers) and CSharpStyleChecker.CodeFixes.dll
+    (workspace code fixes for `dotnet format analyzers` and IDEs) without a nested MSBuild rebuild per consumer.
   -->
   <ItemGroup Condition="'$(ApplyCSharpStyleChecker)' == 'true'">
     <ProjectReference
       Include="$(CSharpStyleCheckerProjectPath)"
+      OutputItemType="Analyzer"
+      ReferenceOutputAssembly="false"
+      PrivateAssets="all" />
+    <ProjectReference
+      Include="$(CSharpStyleCheckerCodeFixesProjectPath)"
       OutputItemType="Analyzer"
       ReferenceOutputAssembly="false"
       PrivateAssets="all" />

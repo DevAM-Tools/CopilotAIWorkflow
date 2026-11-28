@@ -50,7 +50,7 @@
 | `spec/**`, `docs/domain/**` | `tech-spec.md` |
 | `spec/trace.lock`, `spec/trace.ignore`, `.config/dotnet-tools.json`, a `reqtrace` call | `tech-reqtrace.md` |
 | UI features, CLI, REST, MCP, or library API of an application | `tech-agent-access.md` |
-| `.github/**` instructions, `.cursor/**`, `.claude/skills/**`, `.agents/skills/**` | `tech-instructions.md` |
+| `.github/**` instructions, `.cursor/**`, `.claude/skills/**`, `.agents/**` | `tech-instructions.md` |
 | `AGENTS.md`, `CLAUDE.md`, `custom_instructions.md` | `tech-instructions.md` |
 | A trust-boundary limit | `tech-limits.md` |
 | Blocker, decision card, Spec delta, briefing, progress note, run report | `tech-reporting.md` |
@@ -127,7 +127,7 @@ Docs and code say the same thing for the life of the project. Doc set, checks, e
 - ❗ Comments state why and the flow: intent, design decisions, optimizations, invariants, security trade-offs. Split non-trivial bodies into blocks led by a comment. Never restate syntax.
 - ❗ Comments and docs describe the present: no history, no commented-out code, no file header that describes the file.
 - Markdown tables: 3–4 narrow columns. Diagrams: SVG by default; Mermaid `TD` only for a small straight chain; SVG may animate where the motion carries meaning (`tech-docs-templates.md` § Diagrams). Never ASCII art.
-- ❗ File references are clickable Markdown links relative to the containing file, with forward slashes. Fenced commands may keep raw paths. In chat, link from the repo root.
+- ❗ File references are clickable Markdown links relative to the containing file, with forward slashes. Fenced commands may keep raw paths; injected skill, command, and bootstrap rule files cite repo-root paths in backticks (no `../` across their folder boundary). In chat, link from the repo root.
 
 ### 4.7 Repository
 
@@ -140,25 +140,8 @@ Docs and code say the same thing for the life of the project. Doc set, checks, e
 - ❗ Use native toolchain commands. Use single commands, environment prefixes, or plain pipes into a filter.
   A vendor-shipped install tool named in a tech skill counts as toolchain. Ask before writing other script files,
   using multi-statement shell programs, or using commands outside these allowances.
-- For a one-off task, use a file-based C# app when it makes the logic clearer. With the .NET 10 SDK or later,
-  put the code in one `.cs` file outside existing `.csproj` directory trees. Run it with `dotnet run --file <path>`.
-
-Save these top-level statements as `list-markdown.cs` to list Markdown files in the working directory.
-
-```csharp
-Console.OutputEncoding = System.Text.Encoding.UTF8;
-
-foreach (string path in Directory.EnumerateFiles(".", "*.md"))
-{
-    Console.WriteLine(Path.GetFileName(path));
-}
-```
-
-```sh
-dotnet run --file list-markdown.cs
-```
-
-See [File-based apps](https://learn.microsoft.com/dotnet/core/sdk/file-based-apps).
+- For a one-off task, use a .NET 10+ file-based C# app (`dotnet run --file <path>`) outside existing `.csproj` trees
+  when it makes the logic clearer ([`tech-csharp.md` § Files and usings](skills/tech-csharp.md#files-and-usings)).
 
 ### 4.8 UI
 

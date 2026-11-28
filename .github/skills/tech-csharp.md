@@ -6,11 +6,40 @@ Load when `*.cs` is in scope. C# mechanisms for Section 4. Section order matches
 
 - Target `net10.0`, C# 14. Source generators: `netstandard2.0` (`tech-sourcegen.md`).
 - Apply `tech-solution.md` build settings (nullable, analyzers, warnings as errors).
-- ❗ Reference CSharpStyleChecker `3.*` in every SDK-style project (`tech-solution.md`).
+- ❗ Reference CSharpStyleChecker `3.*` (`3.1.0` or later for built-in `CSC001` formatting) in every SDK-style project (`tech-solution.md`).
 - ❗ Reference InvariantStringHelper `1.*` in every SDK-style project that targets `net6.0` or later and interpolates strings (`tech-solution.md`).
 - Indent with four spaces.
-- Limit `.cs` lines to 120 characters unless the project sets an explicit width.
-- [Format edited C# files and verify line length in full reviews](tech-solution.md#c-line-length).
+- Limit `.cs` lines to 120 characters unless the project sets an explicit width (§ Line length and formatting).
+
+### Line length and formatting
+
+- `CSharpStyleChecker` `3.*` (`3.1.0` or later) defaults `CSC001` and its built-in formatter to `120` visible
+  characters; no second formatter package is used. Set `.editorconfig` only when a project overrides that width:
+
+```ini
+[*.cs]
+build_property.csc_max_line_length = 120
+```
+
+- After C# edits that may exceed the width, apply the `CSC001` code fix (wraps C# code constructs and simple `//` /
+  `///` prose comments). Substitute the project path for `App.csproj`; for file-scoped changes, append `--include` and
+  the file paths:
+
+```sh
+dotnet restore App.csproj
+dotnet format analyzers App.csproj --no-restore --diagnostics CSC001
+```
+
+- Verify after formatting and in full review with the Release build (`CSC001` is a compiler error, so no separate
+  `dotnet format --verify-no-changes` pass is needed):
+
+```sh
+dotnet build App.csproj -c Release --no-restore
+```
+
+- Fix any remaining `CSC001` errors at the reported lines: reflow structured XML comments (`<code>`, tables, lists,
+  `Sync:` lines) and split overlong interpolation holes with `+`-joined `$""` segments (§ Style). Re-run `dotnet build`
+  until clean.
 
 ## Naming
 
@@ -27,6 +56,17 @@ Load when `*.cs` is in scope. C# mechanisms for Section 4. Section order matches
 - Sort `System.*` → `Microsoft.*` → third-party → internal.
 - ❗ Structure each file with `#region` blocks grouped by content: one region per responsibility or flow stage, holding the fields, members, and private helpers that serve it. Order regions in call order.
 - ❗ Name each region for what its members do together (`Row parsing`, `Duplicate check`), never for a member kind (`Fields`, `Properties`, `Public API`, `Private helpers`). State and construction that every region shares go in a first region named for their role (for example `Configuration and state`).
+- One-off file-based app (Section 4.7, .NET 10+ SDK): place one `.cs` file outside existing `.csproj` trees and run
+  `dotnet run --file list-markdown.cs` ([File-based apps](https://learn.microsoft.com/dotnet/core/sdk/file-based-apps)):
+
+```csharp
+Console.OutputEncoding = System.Text.Encoding.UTF8;
+
+foreach (string path in Directory.EnumerateFiles(".", "*.md"))
+{
+    Console.WriteLine(Path.GetFileName(path));
+}
+```
 
 ## Style
 

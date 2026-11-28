@@ -1,7 +1,7 @@
 # Instruction and Skill Authoring
 
 Load when `.github/copilot-instructions.md`, `.github/skills/**`, `.github/prompts/**`, `.cursor/**`,
-`.claude/skills/**`, `.agents/skills/**`, `AGENTS.md`, `CLAUDE.md`, or `custom_instructions.md` is in scope.
+`.claude/skills/**`, `.agents/**`, `AGENTS.md`, `CLAUDE.md`, or `custom_instructions.md` is in scope.
 
 The reader is an agent, sometimes a weak one with 100k tokens. Every token is paid on every load. Quality wins over length: a shorter text that changes agent behavior for the worse is a regression.
 
@@ -41,8 +41,14 @@ Right: | Repo | Section 4.7: OS and CPU matrix; UTF-8 console; Debug = Release; 
 - Move templates into a companion skill loaded at the writing stage (`workflow-plan-templates.md`, `workflow-review-templates.md`).
 - Move implementation into a package or project and name it in one bullet. Move rationale into a decision record.
 - Limit pointer files to the name, description, argument hint, and read list. A `description` states the load trigger.
+- ❗ Cite repository files in `SKILL.md`, `.cursor/commands/*.md`, `.agents/rules/*.md`, and `.cursor/rules/*.mdc` as repo-root paths in backticks (`.github/copilot-instructions.md`), never with `../`: read tools resolve from the workspace root and Agent Skills forbid `../` escapes. `.github/prompts/*.prompt.md` keeps `[...](../...)` links inside `.github/`.
 - Keep the [Codex entry skill](../../.agents/skills/repo-workflow/SKILL.md) pointed at the central routers in Sections 3
   and 6. New workflow and technology skills reach this entry through those sections.
+- Keep [`.agents/skills.json`](../../.agents/skills.json) listing `.claude/skills`: Google Antigravity reads the shared
+  pointers only through it. Never copy pointers into `.agents/skills/`; clients that scan both folders list every skill
+  twice. Never create `.agents/workflows/`; Antigravity deprecated file workflows in favor of skills.
+- ❗ Never inline `copilot-instructions.md` into an Antigravity rule with `@[label](path)`. Antigravity truncates a rule
+  file above 24,000 bytes after expansion without a warning, and that file is larger. Point to it instead.
 - ❗ Separate artifacts by reader (`tech-reporting.md`). A workflow never requires a person to read an agent handoff.
 
 ## New language skill
@@ -85,8 +91,9 @@ These files change together. Nothing fails when one is forgotten.
 
 | When you | Also update |
 |----------|-------------|
-| Add, rename, or remove a workflow | `.github/skills/workflow-<name>.md` · `.claude/skills/workflow-<name>/SKILL.md` · `.cursor/commands/<name>.md` · `.github/prompts/<Name>.prompt.md` · `copilot-instructions.md` §1 trigger list and §6 table · `.cursor/rules/copilot-ai-workflow.mdc` list and table · `AGENTS.md` workflow list · `CLAUDE.md` workflow list · `README.md` (structure, On-Demand skills, Workflow overview, Cursor usage) · `CHANGELOG.md` |
+| Add, rename, or remove a workflow | `.github/skills/workflow-<name>.md` · `.claude/skills/workflow-<name>/SKILL.md` · `.cursor/commands/<name>.md` · `.github/prompts/<Name>.prompt.md` · `copilot-instructions.md` §1 trigger list and §6 table · `.cursor/rules/copilot-ai-workflow.mdc` list · `.agents/rules/copilot-ai-workflow.md` workflow list · `AGENTS.md` workflow list · `CLAUDE.md` workflow list · `README.md` (Why phases line, structure, On-Demand skills, Workflow overview, Cursor usage) · `CHANGELOG.md` |
 | Add, rename, or remove a tech skill | `.github/skills/tech-<name>.md` · `.claude/skills/tech-<name>/SKILL.md` · `copilot-instructions.md` §3 table · `README.md` On-Demand skills · `AGENTS.md` Tech line · `CHANGELOG.md` |
+| Add an agent tool or change a tool's entry points | The tool's entry files · `copilot-instructions.md` §3 table · `tech-instructions.md` trigger and § Structure · `.claude/skills/tech-instructions/SKILL.md` `description` · `AGENTS.md` (integration section, Shared skill pointers) · `README.md` (intro, structure, SSOT layering, precedence, usage section, Adopting) · `docs/architecture.md` (Overview, § Tool pointers) · `docs/decisions/evolve-builder.md` · `tech-playwright.md` § Integrated browser and `.claude/skills/tech-playwright/SKILL.md` · `CHANGELOG.md` |
 | Change a workflow description | `.claude/skills/*/SKILL.md` `description` · `.github/prompts/*` `description` · `README.md` Workflow overview |
 | Change a stage name another skill cites | Grep the old name in `.github/`, `README.md`, `CHANGELOG.md` |
 | Add a term | `copilot-instructions.md` §5.1 |

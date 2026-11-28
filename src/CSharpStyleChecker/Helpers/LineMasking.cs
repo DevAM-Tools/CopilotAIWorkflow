@@ -1,10 +1,16 @@
 // Copyright © 2026 DevAM. Licensed under the MIT License. See LICENSE in the repository root.
 
+#nullable enable
+
 using System;
 using System.Text;
 using Microsoft.CodeAnalysis.Text;
 
+#if CSHARP_STYLE_CHECKER_CODEFIXES
+namespace CSharpStyleChecker.CodeFixes.Helpers;
+#else
 namespace CSharpStyleChecker.Helpers;
+#endif
 
 /// <summary>
 /// Kind of string or character literal left open at the end of a line.
@@ -42,7 +48,11 @@ internal enum LineStringKind
 internal readonly struct LineMaskState
 {
     /// <summary>Creates mask state for the next line.</summary>
-    public LineMaskState(bool inBlockComment, LineStringKind openString, int rawDelimiterLength, int interpolationDepth = 0)
+    public LineMaskState(
+        bool inBlockComment,
+        LineStringKind openString,
+        int rawDelimiterLength,
+        int interpolationDepth = 0)
     {
         InBlockComment = inBlockComment;
         OpenString = openString;
@@ -73,7 +83,7 @@ internal readonly struct LineMaskState
 /// </summary>
 internal static class LineMasking
 {
-    #region Public API
+    #region Line masking entry points
 
     /// <summary>
     /// Masks string and character literal content; comments and interpolation holes remain and count toward length.
@@ -97,12 +107,17 @@ internal static class LineMasking
 
     #endregion
 
-    #region Private helpers
+    #region Literal and comment state scanners
 
     /// <summary>
     /// Counts visible length for one <see cref="TextLine"/> without allocating a masked string.
-    /// String and character content does not count; comments, code, and interpolation holes do. Trailing whitespace is trimmed.
+    /// String and character content does not count; comments, code, and interpolation holes do. Trailing whitespace
+    /// is trimmed.
     /// </summary>
+    /// <param name="text">Backing source text.</param>
+    /// <param name="textLine">Line to measure.</param>
+    /// <param name="state">Cross-line mask state updated as the line is scanned.</param>
+    /// <returns>Visible character count after trimming trailing whitespace.</returns>
     internal static int MeasureVisibleLength(SourceText text, TextLine textLine, ref LineMaskState state)
     {
         int length = textLine.End - textLine.Start;
@@ -114,7 +129,12 @@ internal static class LineMasking
     /// Shared scan: <paramref name="builder"/> null means count only.
     /// Append means: write when building, always advance length, track last non-whitespace for TrimEnd.
     /// </summary>
-    private static int Scan(SourceReader reader, int length, ref LineMaskState state, StringBuilder builder)
+    /// <param name="reader">Zero-copy character view of the line.</param>
+    /// <param name="length">Line character count excluding line breaks.</param>
+    /// <param name="state">Cross-line literal and comment state updated in place.</param>
+    /// <param name="builder">Optional masked-line output buffer; <see langword="null"/> to count only.</param>
+    /// <returns>Visible character count excluding trailing whitespace.</returns>
+    private static int Scan(SourceReader reader, int length, ref LineMaskState state, StringBuilder? builder)
     {
         int counted = 0;
         int trimmed = 0;
@@ -133,7 +153,8 @@ internal static class LineMasking
                 continue;
             }
 
-            if (state.OpenString == LineStringKind.Interpolated || state.OpenString == LineStringKind.InterpolatedVerbatim)
+            if (state.OpenString == LineStringKind.Interpolated
+                || state.OpenString == LineStringKind.InterpolatedVerbatim)
             {
                 i = ScanInterpolatedContent(reader, length, i, ref state, builder, ref counted, ref trimmed);
                 continue;
@@ -179,12 +200,21 @@ internal static class LineMasking
         return trimmed;
     }
 
+    /// <summary>Scans one step inside an open raw string literal and closes on a matching quote run.</summary>
+    /// <param name="reader">Zero-copy character view of the line.</param>
+    /// <param name="length">Line character length.</param>
+    /// <param name="index">Current zero-based character index.</param>
+    /// <param name="state">Cross-line mask state updated when the closing delimiter matches.</param>
+    /// <param name="builder">Optional masked-line output buffer.</param>
+    /// <param name="counted">Running count of unmasked characters.</param>
+    /// <param name="trimmed">Count at the last non-whitespace unmasked character.</param>
+    /// <returns>Last character index consumed on this step.</returns>
     private static int ScanRawContent(
         SourceReader reader,
         int length,
         int index,
         ref LineMaskState state,
-        StringBuilder builder,
+        StringBuilder? builder,
         ref int counted,
         ref int trimmed)
     {
@@ -206,12 +236,21 @@ internal static class LineMasking
         return index;
     }
 
+    /// <summary>Scans one step inside an open verbatim string literal, skipping doubled quotes.</summary>
+    /// <param name="reader">Zero-copy character view of the line.</param>
+    /// <param name="length">Line character length.</param>
+    /// <param name="index">Current zero-based character index.</param>
+    /// <param name="state">Cross-line mask state updated on closing quote.</param>
+    /// <param name="builder">Optional masked-line output buffer.</param>
+    /// <param name="counted">Running count of unmasked characters.</param>
+    /// <param name="trimmed">Count at the last non-whitespace unmasked character.</param>
+    /// <returns>Last character index consumed on this step.</returns>
     private static int ScanVerbatimContent(
         SourceReader reader,
         int length,
         int index,
         ref LineMaskState state,
-        StringBuilder builder,
+        StringBuilder? builder,
         ref int counted,
         ref int trimmed)
     {
@@ -232,12 +271,21 @@ internal static class LineMasking
         return index;
     }
 
+    /// <summary>Scans one step inside an open interpolated or verbatim-interpolated string literal.</summary>
+    /// <param name="reader">Zero-copy character view of the line.</param>
+    /// <param name="length">Line character length.</param>
+    /// <param name="index">Current zero-based character index.</param>
+    /// <param name="state">Cross-line mask state tracking interpolation brace depth and closing quote.</param>
+    /// <param name="builder">Optional masked-line output buffer.</param>
+    /// <param name="counted">Running count of unmasked characters.</param>
+    /// <param name="trimmed">Count at the last non-whitespace unmasked character.</param>
+    /// <returns>Last character index consumed on this step.</returns>
     private static int ScanInterpolatedContent(
         SourceReader reader,
         int length,
         int index,
         ref LineMaskState state,
-        StringBuilder builder,
+        StringBuilder? builder,
         ref int counted,
         ref int trimmed)
     {
@@ -275,7 +323,11 @@ internal static class LineMasking
         if (ch == '{')
         {
             AppendChar('{', builder, ref counted, ref trimmed);
-            state = new LineMaskState(state.InBlockComment, state.OpenString, rawDelimiterLength: 0, interpolationDepth: 1);
+            state = new LineMaskState(
+                state.InBlockComment,
+                state.OpenString,
+                rawDelimiterLength: 0,
+                interpolationDepth: 1);
             return index;
         }
 
@@ -311,12 +363,23 @@ internal static class LineMasking
         return index;
     }
 
+    /// <summary>
+    /// Scans one step inside an open regular string or character literal, skipping backslash escapes.
+    /// </summary>
+    /// <param name="reader">Zero-copy character view of the line.</param>
+    /// <param name="length">Line character length.</param>
+    /// <param name="index">Current zero-based character index.</param>
+    /// <param name="state">Cross-line mask state updated when the closing delimiter is read.</param>
+    /// <param name="builder">Optional masked-line output buffer.</param>
+    /// <param name="counted">Running count of unmasked characters.</param>
+    /// <param name="trimmed">Count at the last non-whitespace unmasked character.</param>
+    /// <returns>Last character index consumed on this step.</returns>
     private static int ScanRegularOrCharContent(
         SourceReader reader,
         int length,
         int index,
         ref LineMaskState state,
-        StringBuilder builder,
+        StringBuilder? builder,
         ref int counted,
         ref int trimmed)
     {
@@ -339,12 +402,23 @@ internal static class LineMasking
         return index;
     }
 
+    /// <summary>
+    /// Scans one step inside an open <c>/* … */</c> block comment, counting comment text toward length.
+    /// </summary>
+    /// <param name="reader">Zero-copy character view of the line.</param>
+    /// <param name="length">Line character length.</param>
+    /// <param name="index">Current zero-based character index.</param>
+    /// <param name="state">Cross-line mask state updated when <c>*/</c> closes the comment.</param>
+    /// <param name="builder">Optional masked-line output buffer.</param>
+    /// <param name="counted">Running count of unmasked characters.</param>
+    /// <param name="trimmed">Count at the last non-whitespace unmasked character.</param>
+    /// <returns>Last character index consumed on this step.</returns>
     private static int ScanBlockCommentContent(
         SourceReader reader,
         int length,
         int index,
         ref LineMaskState state,
-        StringBuilder builder,
+        StringBuilder? builder,
         ref int counted,
         ref int trimmed)
     {
@@ -365,12 +439,20 @@ internal static class LineMasking
     /// Opens verbatim, raw, regular, interpolated, or character literals. Leaves <paramref name="index"/> on the last
     /// consumed char.
     /// </summary>
+    /// <param name="reader">Zero-copy character view of the line.</param>
+    /// <param name="length">Line character length.</param>
+    /// <param name="index">Current zero-based character index; advanced past opening delimiters on match.</param>
+    /// <param name="state">Cross-line mask state updated with the opened literal kind.</param>
+    /// <param name="builder">Optional masked-line output buffer.</param>
+    /// <param name="counted">Running count of unmasked characters.</param>
+    /// <param name="trimmed">Count at the last non-whitespace unmasked character.</param>
+    /// <returns><see langword="true"/> when a string or character literal opened at <paramref name="index"/>.</returns>
     private static bool TryOpenString(
         SourceReader reader,
         int length,
         ref int index,
         ref LineMaskState state,
-        StringBuilder builder,
+        StringBuilder? builder,
         ref int counted,
         ref int trimmed)
     {
@@ -394,7 +476,10 @@ internal static class LineMasking
                 AppendChar('@', builder, ref counted, ref trimmed);
                 AppendChar('$', builder, ref counted, ref trimmed);
                 AppendChar('"', builder, ref counted, ref trimmed);
-                state = new LineMaskState(inBlockComment: false, LineStringKind.InterpolatedVerbatim, rawDelimiterLength: 0);
+                state = new LineMaskState(
+                    inBlockComment: false,
+                    LineStringKind.InterpolatedVerbatim,
+                    rawDelimiterLength: 0);
                 index += 2;
                 return true;
             }
@@ -437,7 +522,10 @@ internal static class LineMasking
                 AppendChar('$', builder, ref counted, ref trimmed);
                 AppendChar('@', builder, ref counted, ref trimmed);
                 AppendChar('"', builder, ref counted, ref trimmed);
-                state = new LineMaskState(inBlockComment: false, LineStringKind.InterpolatedVerbatim, rawDelimiterLength: 0);
+                state = new LineMaskState(
+                    inBlockComment: false,
+                    LineStringKind.InterpolatedVerbatim,
+                    rawDelimiterLength: 0);
                 index = quoteStart + 1;
                 return true;
             }
@@ -469,6 +557,11 @@ internal static class LineMasking
         return false;
     }
 
+    /// <summary>Counts consecutive double-quote characters starting at <paramref name="start"/>.</summary>
+    /// <param name="reader">Zero-copy character view of the line.</param>
+    /// <param name="length">Line character length.</param>
+    /// <param name="start">Zero-based start index.</param>
+    /// <returns>Number of consecutive <c>'"'</c> characters.</returns>
     private static int CountQuotes(SourceReader reader, int length, int start)
     {
         int count = 0;
@@ -480,7 +573,12 @@ internal static class LineMasking
         return count;
     }
 
-    private static void AppendChar(char ch, StringBuilder builder, ref int counted, ref int trimmed)
+    /// <summary>Appends one unmasked character and updates visible and trimmed counters.</summary>
+    /// <param name="ch">Character to record.</param>
+    /// <param name="builder">Optional output buffer.</param>
+    /// <param name="counted">Total unmasked character count.</param>
+    /// <param name="trimmed">Count up to the last non-whitespace character.</param>
+    private static void AppendChar(char ch, StringBuilder? builder, ref int counted, ref int trimmed)
     {
         if (builder is not null)
         {
@@ -494,11 +592,18 @@ internal static class LineMasking
         }
     }
 
+    /// <summary>Appends a contiguous range of unmasked characters from <paramref name="reader"/>.</summary>
+    /// <param name="reader">Zero-copy character view of the line.</param>
+    /// <param name="start">Inclusive start index.</param>
+    /// <param name="count">Number of characters to append.</param>
+    /// <param name="builder">Optional output buffer.</param>
+    /// <param name="counted">Total unmasked character count.</param>
+    /// <param name="trimmed">Count up to the last non-whitespace character.</param>
     private static void AppendRange(
         SourceReader reader,
         int start,
         int count,
-        StringBuilder builder,
+        StringBuilder? builder,
         ref int counted,
         ref int trimmed)
     {
@@ -511,10 +616,12 @@ internal static class LineMasking
     /// <summary>Reads either a string line or a slice of <see cref="SourceText"/> without copying.</summary>
     private readonly struct SourceReader
     {
-        private readonly string _line;
-        private readonly SourceText _text;
+        private readonly string? _line;
+        private readonly SourceText? _text;
         private readonly int _baseIndex;
 
+        /// <summary>Creates a reader over a full string line.</summary>
+        /// <param name="line">Source line text.</param>
         public SourceReader(string line)
         {
             _line = line;
@@ -522,6 +629,11 @@ internal static class LineMasking
             _baseIndex = 0;
         }
 
+        /// <summary>
+        /// Creates a reader over a slice of <paramref name="text"/> starting at <paramref name="start"/>.
+        /// </summary>
+        /// <param name="text">Backing Roslyn source text.</param>
+        /// <param name="start">Zero-based start offset in <paramref name="text"/>.</param>
         public SourceReader(SourceText text, int start)
         {
             _line = null;
@@ -529,7 +641,13 @@ internal static class LineMasking
             _baseIndex = start;
         }
 
-        public char this[int index] => _line is not null ? _line[index] : _text[_baseIndex + index];
+        /// <summary>Gets the character at <paramref name="index"/> relative to the line start.</summary>
+        /// <param name="index">Zero-based offset within the line.</param>
+        /// <returns>The character at <paramref name="index"/>.</returns>
+        // Invariant: each constructor sets exactly one of _line or _text non-null.
+        public char this[int index] => _line is not null
+            ? _line[index]
+            : _text![_baseIndex + index];
     }
 
     #endregion

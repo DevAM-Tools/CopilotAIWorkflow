@@ -11,6 +11,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\CSharpStyleChecker\CSharpStyleChecker.csproj" />
+    <ProjectReference Include="..\CSharpStyleChecker.CodeFixes\CSharpStyleChecker.CodeFixes.csproj" />
     <ProjectReference Include="..\ExitPoints\ExitPoints.csproj" />
     <ProjectReference Include="..\InvariantStringHelper\InvariantStringHelper.csproj" />
   </ItemGroup>

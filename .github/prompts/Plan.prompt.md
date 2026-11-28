@@ -7,6 +7,6 @@ agent: agent
 
 Execute `/plan` workflow.
 
-- Read `../copilot-instructions.md` unless it is already in context.
-- Read `../skills/workflow-plan.md`.
+- Read [`copilot-instructions.md`](../copilot-instructions.md) unless it is already in context.
+- Read [`workflow-plan.md`](../skills/workflow-plan.md).
 - Apply rules exactly; do not restate them here.

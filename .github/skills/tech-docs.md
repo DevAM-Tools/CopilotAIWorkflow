@@ -18,7 +18,7 @@ Load whenever code, comments, or project docs are in scope: every `/plan`, `/imp
 
 - ❗ Minimum per project: `README.md` and `docs/architecture.md`. A single-component project may keep the architecture as a `## Architecture` section in `README.md`. A change to production code creates a missing one (templates): the Overview from the build files, a section per touched component.
 - Create `concepts.md`, `docs/domain/`, and a decision record with their first fact. Never create an empty shell.
-- ❗ File references are links relative to the containing file. From `plans/` or `reviews/`: [`src/Foo.cs`](../src/Foo.cs). Bare backticks, absolute `E:\` or `/Users/` paths, and unlinked names are not enough.
+- ❗ File references are links relative to the containing file. From `plans/` or `reviews/`: [`src/Foo.cs`](../src/Foo.cs). Exception: injected skill, slash-command, and bootstrap rule files ([`tech-instructions.md`](tech-instructions.md#structure)). Elsewhere bare backticks, absolute `E:\` or `/Users/` paths, and unlinked names are not enough.
 - Also allowed: `docs/guides/<slug>.md` (how to do a task) and `CHANGELOG.md` (user-visible change per release).
 - Code is a home too: the contract sits in the doc comment, the why sits at the code. A doc links the symbol and never copies a signature.
 - `plans/`, `reviews/`, `councils/`, `illustrations/`, `docs-repair/` are workflow history and git-ignored. A product doc never cites them. A durable outcome found there (a decision, a domain fact, a user answer) moves to its home in the same run.

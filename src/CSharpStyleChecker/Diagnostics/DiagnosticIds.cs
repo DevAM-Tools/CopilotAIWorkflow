@@ -8,7 +8,7 @@ internal static class DiagnosticIds
     #region Fields
 
     /// <summary>Line exceeds maximum length.</summary>
-    public const string LineLength = "CSC001";
+    public const string LineLength = CSharpStyleChecker.Helpers.LineLengthConfig.DiagnosticId;
 
     /// <summary>Implicit or explicit <c>var</c> usage.</summary>
     public const string NoVar = "CSC002";

@@ -13,7 +13,7 @@
     <NoPackageAnalysis>true</NoPackageAnalysis>
     <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
     <!-- Each package releases on its own version line (Directory.Build.props sets none). -->
-    <VersionPrefix>3.0.1</VersionPrefix>
+    <VersionPrefix>3.1.0</VersionPrefix>
     <PackageId>CSharpStyleChecker</PackageId>
     <Description>Roslyn analyzers enforcing CopilotAIWorkflow C# style conventions.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -33,9 +33,18 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ExitPoints\ExitPoints.csproj" PrivateAssets="all" />
+    <ProjectReference
+      Include="..\CSharpStyleChecker.CodeFixes\CSharpStyleChecker.CodeFixes.csproj"
+      ReferenceOutputAssembly="false"
+      PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
     <None Include="$(OutputPath)\$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    <None
+      Include="..\CSharpStyleChecker.CodeFixes\bin\$(Configuration)\netstandard2.0\CSharpStyleChecker.CodeFixes.dll"
+      Pack="true"
+      PackagePath="analyzers/dotnet/cs"
+      Visible="false" />
     <None Include="$(OutputPath)\ExitPoints.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
 </Project>

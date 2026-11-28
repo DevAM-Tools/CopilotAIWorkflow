@@ -10,6 +10,8 @@ What the tools offer (checked against their docs when this was decided):
 - VS Code Copilot: `runSubagent` accepts a model, or uses a custom agent's `model:` (`.github/agents/*.agent.md`), only up to the parent's cost tier. The Copilot harness, the default since VS Code 1.143, delegates with `task` and documents no model choice.
 - Copilot CLI: only an agent file sets the model; repository instructions reach a custom subagent only with `include-custom-instructions: true`.
 - Cursor: the Task tool with an agent file's `model:`; it falls back to another model without telling when the chosen one is not available.
+- OpenAI Codex (VS Code extension): runs as a single session agent without a model-selectable subagent tool, so the Lead builds alone.
+- Google Antigravity: `invoke_subagent` takes `Model` (`inherit`, `flash_lite`, `flash`, or `pro`) and `define_subagent` defines a transient subagent; agent files in `.agents/agents/` also take `model:`.
 
 **Decision:**
 
@@ -22,7 +24,7 @@ What the tools offer (checked against their docs when this was decided):
 **Rejected:**
 
 - One model for the whole run: no saving.
-- Agent definition files per tool (`.claude/agents/`, `.github/agents/`, `.cursor/agents/`) with the model in them: the person chose to describe the rule in the workflow and let each tool start its subagent its own way. The files would hold a tool-specific model name in the repository and need extra settings per tool.
+- Agent definition files per tool (`.claude/agents/`, `.github/agents/`, `.cursor/agents/`, `.agents/agents/`) with the model in them: the person chose to describe the rule in the workflow and let each tool start its subagent its own way. The files would hold a tool-specific model name in the repository and need extra settings per tool.
 - A cheap session that delegates planning to a strong subagent: intake, gates, and reviews need the strong model in the session, and reviews may not run in a subagent (Section 4.14).
 - The Builder writes no tests: the person allowed it. The Lead designs the tests as cards with **Content** and checks each written test against its card, which a tool check cannot do.
 

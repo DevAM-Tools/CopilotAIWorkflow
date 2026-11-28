@@ -7,6 +7,6 @@ agent: agent
 
 Execute `/illustrate` workflow.
 
-- Read `../copilot-instructions.md` unless it is already in context.
-- Read `../skills/workflow-illustrate.md`.
+- Read [`copilot-instructions.md`](../copilot-instructions.md) unless it is already in context.
+- Read [`workflow-illustrate.md`](../skills/workflow-illustrate.md).
 - Apply rules exactly; do not restate them here.

@@ -58,6 +58,24 @@ dotnet build samples/CSharpStyleChecker.Demo/CSharpStyleChecker.Demo.csproj -c R
 
 With `UseNuGetPackage=true`, restore adds `artifacts/release/` as a package source and uses the private packages folder `obj/packages/`, so an older build of the same version in `~/.nuget/packages` cannot stand in. `obj/packages/csharpstylechecker/{version}/.nupkg.metadata` names the source that was used. The first build succeeds; the second fails with CSC001–CSC009.
 
+## Automatic CSC001 formatting (`3.1.0`+)
+
+`CSharpStyleChecker` `3.1.0` bundles `CSharpStyleChecker.CodeFixes.dll` so `dotnet format analyzers` wraps overlong C# code constructs and standalone `//` / `///` prose comments automatically.
+
+In this repository (`ProjectReference` wiring in [`Directory.Build.targets`](../../Directory.Build.targets)), build the `Debug` analyzer outputs once before running `dotnet format analyzers` (`MSBuildWorkspace` evaluates `Debug` without compiling project references):
+
+```bash
+dotnet build samples/CSharpStyleChecker.Demo/CSharpStyleChecker.Demo.csproj
+dotnet format analyzers samples/CSharpStyleChecker.Demo/CSharpStyleChecker.Demo.csproj --no-restore --diagnostics CSC001
+```
+
+Against the packed NuGet package (`dotnet format` has no `-p:` switch, so pass `UseNuGetPackage=true` through the environment; external `PackageReference` projects need only `dotnet restore` first):
+
+```bash
+UseNuGetPackage=true dotnet restore samples/CSharpStyleChecker.Demo/CSharpStyleChecker.Demo.csproj
+UseNuGetPackage=true dotnet format analyzers samples/CSharpStyleChecker.Demo/CSharpStyleChecker.Demo.csproj --no-restore --diagnostics CSC001
+```
+
 ## Custom line length (CSC001)
 
 Uncomment in `.editorconfig`:

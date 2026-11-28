@@ -24,14 +24,24 @@ Architecture of this repository: [`docs/architecture.md`](docs/architecture.md) 
 
 | Mechanism | Path | Read by |
 |-----------|------|---------|
-| Agent skills | [`.claude/skills/`](.claude/skills/) | Claude Code, Cursor, VS Code (GitHub Copilot) |
+| Agent skills | [`.claude/skills/`](.claude/skills/) | Claude Code, Cursor, VS Code (GitHub Copilot), Google Antigravity (through [`.agents/skills.json`](.agents/skills.json)) |
 
-Each `SKILL.md` points to its `.github/skills/` file. Keep this per-skill pointer set shared by the three tools above.
+Each `SKILL.md` points to its `.github/skills/` file. Keep this per-skill pointer set shared by the four tools above.
 
 ## Codex integration (VS Code extension)
 
 Codex loads this file as repository guidance. Its [`$repo-workflow` skill](.agents/skills/repo-workflow/SKILL.md)
 routes requests to the central workflow and technology skill tables. See [Codex usage](README.md#codex-usage-vs-code-extension).
+
+## Google Antigravity integration (VS Code extension, IDE, App, CLI)
+
+| Mechanism | Path | Role |
+|-----------|------|------|
+| Always-on rule | [`.agents/rules/copilot-ai-workflow.md`](.agents/rules/copilot-ai-workflow.md) | Bootstrap; tool mapping |
+| Skill manifest | [`.agents/skills.json`](.agents/skills.json) | Adds the shared pointers in `.claude/skills/` |
+| Workflows | `/workflow-plan`, `/workflow-review`, … | Skill names |
+
+See [Google Antigravity usage](README.md#google-antigravity-usage-vs-code-extension).
 
 ## Claude Code integration (CLI and VS Code extension)
 

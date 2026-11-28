@@ -58,7 +58,7 @@ Under `/evolve` with a Builder, items 2, 3, 4, and 6 of a plan step run in the B
    - **Code tests:** walk every member this item’s Edit added or changed. Book each branch, error path, parameter guard, loop, overflow guard, state transition, limit, and thread-safety or allocation claim as a new code test, a covering card test, or `n/a — {reason}`. Record the ledger line. All cards `✅` never ends this item.
 4. **Docs:** update every file in `Docs` and every Impact-search hit. Run the Sync check and record its line.
 5. **Knowledge:** write each domain fact learned in this item (a user answer, a rule from a third-party spec, a fact an error message revealed) to its `docs/domain/` page, or to `docs/domain/inbox.md` when no page fits (`tech-spec.md` § Domain knowledge).
-6. **Verify:** [Format and check edited C# files](tech-solution.md#c-line-length). Run `Verify` and require a pass.
+6. **Verify:** [Format and check edited C# files](tech-csharp.md#line-length-and-formatting). Run `Verify` and require a pass.
    Run only the tests that cover the item (`tech-test.md`). On failure, follow Section 4.15 and the `Debug` block.
 7. **UI:** the item changes a product web UI → open the running UI in the integrated browser, walk the changed page, and read the console (Section 4.8, `tech-playwright.md`). No UI change: skip.
 8. **Align:** re-read the item’s `How` and `After` (or Fix) next to the code written. Remove each difference, or record it as a Deviation (Stage 6); none stays silent. Tick each `Acceptance` box only after its check ran. A new public API: walk the plan’s misuse and abuse vectors against the code.

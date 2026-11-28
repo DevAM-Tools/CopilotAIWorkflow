@@ -10,6 +10,6 @@ agent: agent
 
 Execute `/commit-message` workflow.
 
-- Read `../copilot-instructions.md` unless it is already in context.
-- Read `../skills/workflow-commit-message.md`.
+- Read [`copilot-instructions.md`](../copilot-instructions.md) unless it is already in context.
+- Read [`workflow-commit-message.md`](../skills/workflow-commit-message.md).
 - Apply rules exactly; do not restate them here.

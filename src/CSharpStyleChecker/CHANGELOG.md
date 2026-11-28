@@ -3,6 +3,14 @@
 All notable changes to the **CSharpStyleChecker** NuGet analyzer are documented here.
 Repository-wide and agent-workflow notes live in the root [CHANGELOG.md](../../CHANGELOG.md).
 
+## 3.1.0
+
+- **Built-in `CSC001` line-length formatter:** bundles `CSharpStyleChecker.CodeFixes.dll` in `analyzers/dotnet/cs` with a MEF-exported `LineLengthCodeFixProvider` and multi-pass `LineLengthFixAllProvider` (`Document`, `Project`, `Solution` scopes). Run `dotnet format analyzers App.csproj --no-restore --diagnostics CSC001` (or apply the IDE quick fix) with no second formatter package.
+- **Code wrapping:** wraps non-empty argument, parameter, attribute, tuple, and collection/object initializer lists; member (`.`) and null-conditional (`?.`) chains; binary and `??` operators (including `+`-joined `Invariant($"…" + $"…")` segments); conditional `?:` expressions (including nested `a ? b : c ? d : e`) before `?` and `:`; single-line switch expressions with Allman braces and one arm per line (`CSC006`-safe); assignments (`=`, `??=`); expression bodies (`=>`); base-type lists (`:`); and generic `where` clauses.
+- **Safe prose comment wrapping:** wraps standalone `///` and `//` prose comments at whitespace while keeping `<!-- … -->`, `<c>…</c>`, `<…>` XML tags, and `[text](url)` links intact.
+- **Fail-closed safety preservation:** `PostWrapValidator` re-parses every candidate edit under `DocumentationMode.Diagnose` and rejects any change that introduces parse or XML-doc diagnostics, mutates any token, fails `SyntaxFactory.AreEquivalent`, alters directives/disabled `#if` text/block comments, or loses comment words. Masked string literals, interpolation holes, `/* … */` block comments, trailing `//` comments on short code lines, structured XML blocks (`<code>`, tables, lists, `Sync:`), `#if` disabled text, `#line` files, empty `()` lists, broken syntax, and unshrinkable lines are left untouched.
+- **Width and line-ending parity:** respects `build_property.csc_max_line_length` (default `120`) and preserves existing `LF`, `CRLF`, or `CR` line endings.
+
 ## 3.0.1
 
 - CSC009 accepts `Invariant($"…" + $"…")` when C# binds the segments to one invariant handler.

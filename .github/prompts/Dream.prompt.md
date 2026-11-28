@@ -7,6 +7,6 @@ agent: agent
 
 Execute `/dream` workflow.
 
-- Read `../copilot-instructions.md` unless it is already in context.
-- Read `../skills/workflow-dream.md`.
+- Read [`copilot-instructions.md`](../copilot-instructions.md) unless it is already in context.
+- Read [`workflow-dream.md`](../skills/workflow-dream.md).
 - Apply rules exactly; do not restate them here.

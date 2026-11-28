@@ -219,6 +219,9 @@ rendered, check the console. It does not replace a Playwright journey.
 | VS Code (Copilot) | Integrated Browser (chat tools on by default via `workbench.browser.enableChatTools`) |
 | Claude Code desktop app | Browser pane |
 | Claude Code CLI / VS Code extension | Claude in Chrome browser tools when connected |
+| Google Antigravity VS Code extension, IDE, CLI | `/browser`: Chrome DevTools MCP on local Chrome; navigate, click, type, snapshot, screenshot, console, network |
+| Google Antigravity App | Built-in browser agent (`browser` subagent); structured actions, no in-page JavaScript |
+| OpenAI Codex (VS Code extension) | None built in — follow "No browser tool" below |
 
 No browser tool in this session: say so once, then use a headless run with a
 trace (Commands). Headed Playwright only when the person asks to watch.

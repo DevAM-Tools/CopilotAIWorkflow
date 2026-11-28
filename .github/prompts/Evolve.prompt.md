@@ -7,6 +7,6 @@ agent: agent
 
 Execute `/evolve` workflow.
 
-- Read `../copilot-instructions.md` unless it is already in context.
-- Read `../skills/workflow-evolve.md`.
+- Read [`copilot-instructions.md`](../copilot-instructions.md) unless it is already in context.
+- Read [`workflow-evolve.md`](../skills/workflow-evolve.md).
 - Apply rules exactly; do not restate them here.

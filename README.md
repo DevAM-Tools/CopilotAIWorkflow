@@ -1,6 +1,7 @@
 # CopilotAIWorkflow
 
-Structured AI agent workflow for **GitHub Copilot**, **Cursor**, **Claude Code** (CLI and VS Code), and **OpenAI Codex** in VS Code.
+Structured AI agent workflow for **GitHub Copilot**, **Cursor**, **Claude Code** (CLI and VS Code), **OpenAI Codex**
+in VS Code, and **Google Antigravity** (VS Code extension, IDE, App, CLI).
 The repository also ships NuGet packages for C# style enforcement, invariant string interpolation, exit-point coverage,
 and requirement traceability.
 
@@ -10,7 +11,7 @@ and requirement traceability.
 [![InvariantStringHelper](https://img.shields.io/nuget/v/InvariantStringHelper)](https://www.nuget.org/packages/InvariantStringHelper/)
 [![ReqTrace](https://img.shields.io/nuget/v/ReqTrace)](https://www.nuget.org/packages/ReqTrace/)
 
-**Current packages** — **CSharpStyleChecker** 3.0.1 (CSC009 accepts joined invariant interpolations) · **ReqTrace** 0.2.0
+**Current packages** — **CSharpStyleChecker** 3.1.0 (built-in `CSC001` line-length formatter via `dotnet format analyzers`) · **ReqTrace** 0.2.0
 (`reqtrace syntax` prints the spec form and fixes quote it) · **ExitPointGaps** 1.1.2 (package cleanup) ·
 **InvariantStringHelper** 1.0.0.
 Each package releases on its own. See the [CSharpStyleChecker](src/CSharpStyleChecker/CHANGELOG.md),
@@ -21,7 +22,7 @@ Each package releases on its own. See the [CSharpStyleChecker](src/CSharpStyleCh
 
 ## Quickstart
 
-Three packages on [nuget.org](https://www.nuget.org/packages?q=Owner%3ADevAM). No extra wiring: add **CSharpStyleChecker** or **InvariantStringHelper** as a `PackageReference`, or register **ExitPointGaps** as a local dotnet tool — `ExitPoints` ships inside **CSharpStyleChecker**; no second analyzer reference.
+Three packages on [nuget.org](https://www.nuget.org/packages?q=Owner%3ADevAM). No extra wiring: add **CSharpStyleChecker** or **InvariantStringHelper** as a `PackageReference`, or register **ExitPointGaps** as a local dotnet tool — `CSharpStyleChecker.CodeFixes` and `ExitPoints` ship inside **CSharpStyleChecker**; no second analyzer or formatter reference.
 
 **Requires:**
 
@@ -31,7 +32,7 @@ Three packages on [nuget.org](https://www.nuget.org/packages?q=Owner%3ADevAM). N
 | **ExitPointGaps** (CLI) | .NET SDK 10.0 (local tool manifest) |
 | **This repository** | .NET SDK 10.0.100 or later, including 11.x (`global.json`, `rollForward: latestMajor`) |
 
-**NuGet vs. repo clone:** Adding `CSharpStyleChecker` via NuGet loads analyzers from `analyzers/dotnet/cs` (including bundled `ExitPoints.dll`) — no MSBuild targets in the package; analyzers apply only on the project that references the package. Cloning this repo applies the analyzer automatically via root [`Directory.Build.targets`](Directory.Build.targets) (opt out with `ApplyCSharpStyleChecker=false`).
+**NuGet vs. repo clone:** Adding `CSharpStyleChecker` via NuGet loads analyzers and the `CSC001` code-fix provider from `analyzers/dotnet/cs` (including bundled `CSharpStyleChecker.CodeFixes.dll` and `ExitPoints.dll`) — no MSBuild targets in the package; analyzers apply only on the project that references the package. Cloning this repo applies the analyzer and code-fix provider automatically via root [`Directory.Build.targets`](Directory.Build.targets) (opt out with `ApplyCSharpStyleChecker=false`).
 
 ### 1 — Enforce C# style (analyzer)
 
@@ -47,7 +48,7 @@ Or in `.csproj`:
 <PackageReference Include="CSharpStyleChecker" Version="3.*" />
 ```
 
-Rebuild. Violations surface as compiler errors (CSC001–CSC009). No `PrivateAssets`, `IncludeAssets`, or separate `ExitPoints` package — the NuGet metadata handles that.
+Rebuild. Violations surface as compiler errors (CSC001–CSC009). Format overlong lines automatically with `dotnet format analyzers App.csproj --no-restore --diagnostics CSC001`. No `PrivateAssets`, `IncludeAssets`, or separate `ExitPoints` / formatter package — the NuGet metadata handles that.
 
 [Rule reference](#csharpstylechecker) · [Demo sample](samples/CSharpStyleChecker.Demo/README.md)
 
@@ -84,12 +85,12 @@ CLI options: [ExitPointGaps](#exitpointgaps).
 
 | Package | Consumer TFM | Usage | Role |
 |---------|--------------|-------|------|
-| [CSharpStyleChecker](https://www.nuget.org/packages/CSharpStyleChecker/) | `netstandard2.0`+ (SDK-style) | `PackageReference` | Roslyn style analyzer (CSC001–CSC009); bundles `ExitPoints` |
+| [CSharpStyleChecker](https://www.nuget.org/packages/CSharpStyleChecker/) | `netstandard2.0`+ (SDK-style) | `PackageReference` | Roslyn style analyzer (CSC001–CSC009) and `CSC001` formatter; bundles `CSharpStyleChecker.CodeFixes` and `ExitPoints` |
 | [InvariantStringHelper](https://www.nuget.org/packages/InvariantStringHelper/) | `net6.0`+ | `PackageReference` | `Invariant($"…")`: invariant-culture interpolation that allocates only the result |
 | [ExitPointGaps](https://www.nuget.org/packages/ExitPointGaps/) | N/A (CLI) | Local `dotnet tool install` | `dotnet tool run exitpointgaps` — lists exit-point gaps |
 | [ReqTrace](https://www.nuget.org/packages/ReqTrace/) | N/A (CLI, any project language) | Local `dotnet tool install` | `dotnet tool run reqtrace check` — checks that each requirement reaches a passing test ([setup and use in the workflows](.github/skills/tech-reqtrace.md), [reference](docs/agents.md)) |
 
-`ExitPoints` is not published separately; it is included in **CSharpStyleChecker**.
+`CSharpStyleChecker.CodeFixes` and `ExitPoints` are not published separately; both are included in **CSharpStyleChecker**.
 
 ### Migration from deprecated packages
 
@@ -111,7 +112,7 @@ Default chat behavior is fast but inconsistent across sessions. This setup enfor
 - Agents decide details themselves and ask only about decisions that change a requirement, public API, format, security posture, limit, dependency, or architecture boundary; other work continues meanwhile (`copilot-instructions.md` Section 4.16).
 - Requirements and test content live in a tracked `spec/` with stable IDs. `/dream` consolidates domain knowledge and repairs the trace between requirements, tests, and code.
 - Used alone, `/implement` still requires an approved plan.
-- Explicit phases: evolve, requirements, plan, implement, review, dream, council, commit-message, illustrate, docs-repair.
+- Explicit phases: evolve, requirements, plan, implement, review, dream, council, commit-message, illustrate, docs-repair, port-dotnet-rust, port-dotnet-rust-loop.
 - Docs move with code: a small doc set (README, architecture with a one-screen Overview, concepts, domain, decision records); agents read in tiers before acting, so context stays small; the architecture is a contract; learned knowledge lands in its home in the same run; contract doc comments on every item with Related links by meaning or dependency (never usages); an Impact search before edits and a Sync check before anything is done ([`tech-docs.md`](.github/skills/tech-docs.md)).
 - Every editing run ends with the same run report, also when it stops early: what is **not done** comes first, then decisions, problems, and deviations. Questions carry context and always allow a free-text answer ([`tech-reporting.md`](.github/skills/tech-reporting.md)).
 - APIs cannot be used wrongly by accident and do not drift apart: misuse-prone shapes and state-dependent members are removed or justified, a new parallel path for an existing task is weighed in planning, and reviews find misuse-prone, redundant, or inconsistent APIs in existing code too (`copilot-instructions.md` Section 4.12).
@@ -132,10 +133,12 @@ Default chat behavior is fast but inconsistent across sessions. This setup enfor
 | [`.github/prompts/`](.github/prompts/) | GitHub Copilot entry points (~10 lines); no stage duplication |
 | [`.cursor/rules/copilot-ai-workflow.mdc`](.cursor/rules/copilot-ai-workflow.mdc) | Cursor always-on bootstrap (pointers only) |
 | [`.cursor/commands/`](.cursor/commands/) | Cursor slash commands (`/evolve`, `/dream`, `/requirements`, `/plan`, `/implement`, `/review`, `/council`, `/commit-message`, `/illustrate`, `/docs-repair`, `/port-dotnet-rust`, `/port-dotnet-rust-loop`) |
-| [`.claude/skills/`](.claude/skills/) | Per-skill pointers for Claude Code, Cursor, and GitHub Copilot in VS Code |
+| [`.claude/skills/`](.claude/skills/) | Per-skill pointers for Claude Code, Cursor, GitHub Copilot in VS Code, and Google Antigravity |
 | [`.agents/skills/`](.agents/skills/) | Shared workflow and technology skill entry for Codex |
+| [`.agents/skills.json`](.agents/skills.json) | Google Antigravity skill manifest: adds `.claude/skills/` |
+| [`.agents/rules/copilot-ai-workflow.md`](.agents/rules/copilot-ai-workflow.md) | Google Antigravity always-on bootstrap (pointers only; tool mapping) |
 | [`CLAUDE.md`](CLAUDE.md) | Claude Code bootstrap (imports the SSOT instructions; tool mapping) |
-| [`AGENTS.md`](AGENTS.md) | Codex bootstrap and cross-tool SSOT map |
+| [`AGENTS.md`](AGENTS.md) | Codex and Google Antigravity bootstrap; cross-tool SSOT map |
 | [`docs/architecture.md`](docs/architecture.md) | Components of this repository, where they are, and what is easy to miss when changing them |
 
 ---
@@ -156,6 +159,7 @@ reference those files by path.
 | Cursor user entry | `.cursor/commands/` |
 | Claude Code user entry | `CLAUDE.md`, `/workflow-*` skills |
 | Codex user entry | [`AGENTS.md`](AGENTS.md), [`$repo-workflow`](.agents/skills/repo-workflow/SKILL.md) |
+| Google Antigravity user entry | [`.agents/rules/copilot-ai-workflow.md`](.agents/rules/copilot-ai-workflow.md), `/workflow-*` skills |
 
 Entry points read `copilot-instructions.md`, `custom_instructions.md` when present, plus one workflow skill. No partial checklists.
 
@@ -168,6 +172,7 @@ Entry points read `copilot-instructions.md`, `custom_instructions.md` when prese
 3. Skills loaded per Tech Load Protocol (Section 3) and workflow triggers (Section 6)
 
 Cursor: [`.cursor/rules/copilot-ai-workflow.mdc`](.cursor/rules/copilot-ai-workflow.mdc) is a bootstrap only — it does not override SSOT content.
+The same holds for the Google Antigravity rule [`.agents/rules/copilot-ai-workflow.md`](.agents/rules/copilot-ai-workflow.md).
 
 ---
 
@@ -254,6 +259,8 @@ Stages live in workflow skills only. Prompts do not repeat them.
 - **Illustrate:** `workflow-illustrate.md` — teaching design and storyboard first; every motion shows a real state change of the subject; teaching checks at create time; HTML zip, no build; asks before
   vendoring allowlisted libraries (download into `vendor/`, relative paths,
   offline); Playwright verifies at create time only
+- **Port-dotnet-rust:** `workflow-port-dotnet-rust.md` — complete, content-equivalent .NET → Rust port: Phase 0 intake and machine inventory, Phase 1 human alignment into `port/MANIFEST.md`, Phase 2 autonomous loop, Phase 3 closing audit, with every public member, behavior item, and .NET test booked
+- **Port-dotnet-rust-loop:** `workflow-port-dotnet-rust-loop.md` — autonomous .NET → Rust unit loop on an approved `port/MANIFEST.md`: one unit per iteration (tests first, implement, verify, equivalence hunt), balanced books in `port/`, blockers booked instead of asked, state in `port/STATUS.md`
 
 Review gates and checklist updates: `workflow-implement.md` Stage 2 and plan artifact Task Checklist.
 
@@ -305,6 +312,25 @@ See [OpenAI's skill discovery and invocation guide](https://learn.chatgpt.com/do
 
 ---
 
+## Google Antigravity usage (VS Code extension)
+
+Install the [Antigravity for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=Google.google-antigravity)
+extension (VS Code 1.90 or later), open the repository root, and start an agent chat. The same files work in the
+Antigravity IDE, App, and CLI.
+
+| Mechanism | How to use |
+|-----------|------------|
+| Always-on rules | Antigravity loads [`AGENTS.md`](AGENTS.md) and [`.agents/rules/copilot-ai-workflow.md`](.agents/rules/copilot-ai-workflow.md) on every turn; both point to `.github/copilot-instructions.md` |
+| Skills | [`.agents/skills.json`](.agents/skills.json) adds every pointer in `.claude/skills/`; the agent picks a skill by its description |
+| Workflows | Type `/workflow-plan`, `/workflow-implement`, `/workflow-review`, … followed by the argument, or ask in plain language (`plan this feature`) |
+| Integrated browser | `/browser` drives local Chrome through Chrome DevTools MCP ([`tech-playwright.md` § Integrated browser](.github/skills/tech-playwright.md#integrated-browser)) |
+
+Do not convert the workflows into legacy Antigravity workflows (`.agents/workflows/`). Antigravity deprecated them in
+favor of skills. See [Rules](https://antigravity.google/docs/rules/), [Skills](https://antigravity.google/docs/skills/),
+and [Customization discovery](https://antigravity.google/docs/customization-discovery/).
+
+---
+
 ## Adopting the agent workflow in another repository
 
 Copy [`.github/copilot-instructions.md`](.github/copilot-instructions.md) and [`.github/skills/`](.github/skills/) into the
@@ -316,9 +342,10 @@ same paths in the destination repository. Then add the entry points for the tool
 | GitHub Copilot | Copy [`.github/prompts/`](.github/prompts/) for workflow prompts and [`.claude/skills/`](.claude/skills/) for skill discovery as described above. |
 | Cursor | Copy [`.cursor/`](.cursor/) and [`.claude/skills/`](.claude/skills/). |
 | Claude Code | Copy [`.claude/skills/`](.claude/skills/) and merge the [`CLAUDE.md`](CLAUDE.md) bootstrap into the destination's root `CLAUDE.md`. |
+| Google Antigravity | Copy [`.claude/skills/`](.claude/skills/), [`.agents/skills.json`](.agents/skills.json), and [`.agents/rules/`](.agents/rules/). `.agents/rules/copilot-ai-workflow.md` bootstraps on its own without `AGENTS.md`. Merge an existing `.agents/skills.json` by adding the `.claude/skills` entry. |
 
-Keep the same relative entry-point paths when copying the kit. The skill's links resolve to the destination's own
-`.github/` files.
+Keep the same entry-point paths when copying the kit so every reference to `.github/` resolves in the destination
+repository.
 
 Keep the destination's project instructions, documentation, copyright, and license files. Put additional project rules
 in the optional root `custom_instructions.md`.
@@ -331,6 +358,7 @@ Open the destination repository root in the intended tool and verify that its en
 | Project | Role |
 |---------|------|
 | [`CSharpStyleChecker`](src/CSharpStyleChecker/) | Roslyn analyzer NuGet (CSC001–CSC009) |
+| [`CSharpStyleChecker.CodeFixes`](src/CSharpStyleChecker.CodeFixes/) | Roslyn `CSC001` `CodeFixProvider` and multi-pass `FixAllProvider` (bundled in analyzer package) |
 | [`ExitPoints`](src/ExitPoints/) | Roslyn exit-point collection (bundled in analyzer package) |
 | [`InvariantStringHelper`](src/InvariantStringHelper/) | NuGet library: `Invariant($"…")` for .NET 6+ |
 | [`ExitPointGaps`](src/ExitPointGaps/) | CLI + analysis — `dotnet tool run exitpointgaps` (`run` / `plan`; lists exit-point gaps) |
@@ -357,13 +385,14 @@ Roslyn analyzer enforcing CopilotAIWorkflow C# style as **compiler errors**. The
 
 XML documentation on public APIs is enforced by built-in **CS1591** when `GenerateDocumentationFile` and `TreatWarningsAsErrors` are enabled.
 
-**Optional configuration**
+**Optional configuration and automatic formatting**
 
-| Setting | Purpose |
-|---------|---------|
+| Setting / command | Purpose |
+|-------------------|---------|
 | `build_property.csc_max_line_length = N` in `.editorconfig` | Override CSC001 line length (package default 120) |
+| `dotnet format analyzers App.csproj --no-restore --diagnostics CSC001` | Wrap overlong C# code constructs and standalone `//` / `///` prose comments to the configured width (`3.1.0`+) |
 
-To apply the shared C# width, follow the [setup and formatter commands](.github/skills/tech-solution.md#c-line-length).
+Full setup and verification workflow: [`tech-csharp.md` § Line length and formatting](.github/skills/tech-csharp.md#line-length-and-formatting).
 
 **Build from source**
 

@@ -2,14 +2,15 @@
 
 ## Overview
 
-An agent-workflow kit for GitHub Copilot, Cursor, Claude Code, and Codex in VS Code, plus .NET projects that enforce parts
-of those rules in code. See the [README](../README.md).
+An agent-workflow kit for GitHub Copilot, Cursor, Claude Code, Codex, and Google Antigravity in VS Code, plus .NET
+projects that enforce parts of those rules in code. See the [README](../README.md).
 
 | Component | Folder · entry | Responsibility | May depend on |
 |-----------|----------------|----------------|---------------|
 | [Workflow kit](#workflow-kit) | [`.github/`](../.github/) · `copilot-instructions.md` | Always-on rules, workflow skills, tech skills | — |
 | [Tool pointers](#tool-pointers) | [`AGENTS.md`](../AGENTS.md) and tool entry points | Route requests to the workflow kit | Workflow kit |
-| [CSharpStyleChecker](#csharpstylechecker) | [`src/CSharpStyleChecker/`](../src/CSharpStyleChecker/) · one `DiagnosticAnalyzer` per rule | Roslyn analyzers CSC001–CSC009 | ExitPoints (bundled) |
+| [CSharpStyleChecker](#csharpstylechecker) | [`src/CSharpStyleChecker/`](../src/CSharpStyleChecker/) · one `DiagnosticAnalyzer` per rule | Roslyn analyzers CSC001–CSC009 | ExitPoints (bundled), CSharpStyleChecker.CodeFixes (bundled) |
+| [CSharpStyleChecker.CodeFixes](#csharpstylecheckercodefixes) | [`src/CSharpStyleChecker.CodeFixes/`](../src/CSharpStyleChecker.CodeFixes/) · `LineLengthCodeFixProvider` | Roslyn `CSC001` `CodeFixProvider` and multi-pass `FixAllProvider` | — |
 | [ExitPoints](#exitpoints) | [`src/ExitPoints/`](../src/ExitPoints/) · `ExitPointCollector` | Collects the exit points of every callable | — |
 | [InvariantStringHelper](#invariantstringhelper) | [`src/InvariantStringHelper/`](../src/InvariantStringHelper/) · `InvariantText.Invariant` | Invariant-culture string interpolation for .NET 6+ (NuGet) | — |
 | [ExitPointGaps](#exitpointgaps) | [`src/ExitPointGaps/`](../src/ExitPointGaps/) · `Program.Main` | dotnet tool: exit points no test reached | ExitPoints, InvariantStringHelper |
@@ -45,16 +46,35 @@ Codex starts with [`AGENTS.md`](../AGENTS.md). Its [`$repo-workflow` skill](../.
 routes every request through the central tables. A single entry keeps the shared per-skill names from appearing twice in
 clients that scan both skill directories.
 
+Google Antigravity reads [`AGENTS.md`](../AGENTS.md) and the always-on rule
+[`.agents/rules/copilot-ai-workflow.md`](../.agents/rules/copilot-ai-workflow.md) (bootstrap and tool mapping). It does
+not scan `.claude/skills/`, so the manifest [`.agents/skills.json`](../.agents/skills.json) adds that folder to its
+workspace skills. The manifest lets Antigravity reach the shared pointers without a second copy. A rule points to
+`copilot-instructions.md` and never inlines it: Antigravity truncates a rule file above 24,000 bytes.
+
 **Invariants:**
 - A pointer holds name, description, and a read list; never a rule.
 
 **Easy to miss:** a pointer `description` repeats the skill’s purpose in prose; it must change when the skill’s purpose changes.
+Moving or renaming `.claude/skills/` breaks the path in `.agents/skills.json`, and Antigravity then loses every skill
+except `repo-workflow` without an error.
 
 ## CSharpStyleChecker
 
-Turns the C# style rules of [`tech-csharp.md`](../.github/skills/tech-csharp.md) into compiler errors. `DiagnosticIds` holds the rule IDs; `DiagnosticDescriptors` holds titles, messages, and severities. `LineMasking` masks literals for CSC001. CSC006 uses ExitPoints, which ships inside the package. Tests: [`src/CSharpStyleChecker.Tests/`](../src/CSharpStyleChecker.Tests/), one `{Analyzer}Tests` class per analyzer. Demo: [`samples/CSharpStyleChecker.Demo/`](../samples/CSharpStyleChecker.Demo/), one violation file per rule. The tests reference [InvariantStringHelper](#invariantstringhelper) only to pin the names the analyzer looks up.
+Turns the C# style rules of [`tech-csharp.md`](../.github/skills/tech-csharp.md) into compiler errors. `DiagnosticIds` holds the rule IDs; `DiagnosticDescriptors` holds titles, messages, and severities. `LineMasking` masks literals for CSC001 and `LineLengthConfig` reads `build_property.csc_max_line_length`. CSC006 uses ExitPoints, and the NuGet package bundles both `ExitPoints.dll` and `CSharpStyleChecker.CodeFixes.dll` under `analyzers/dotnet/cs/` ([decision record](decisions/csc001-codefix-packaging.md)). Tests: [`src/CSharpStyleChecker.Tests/`](../src/CSharpStyleChecker.Tests/), one `{Analyzer}Tests` class per analyzer plus code-fix and workspace-isolation suites. Demo: [`samples/CSharpStyleChecker.Demo/`](../samples/CSharpStyleChecker.Demo/), one violation file per rule. The tests reference [InvariantStringHelper](#invariantstringhelper) only to pin the names the analyzer looks up.
 
-**Easy to miss:** a new or changed rule → `DiagnosticIds` · `DiagnosticDescriptors` · the analyzer · its tests · [`AnalyzerReleases.Unshipped.md`](../src/CSharpStyleChecker/AnalyzerReleases.Unshipped.md) · README rule table · demo `Violations/` file and demo README table · `tech-csharp.md` lint list · package CHANGELOG. Docs and samples are not compiled against the rule list. CSC009 reports `FormattableString.Invariant` only when the compilation binds `string.Create` with an interpolated string handler, so its result depends on the target framework: [decision record](decisions/invariant-interpolation.md). CSC009 recognizes the [InvariantStringHelper](#invariantstringhelper) helper by metadata name.
+**Easy to miss:** a new or changed rule → `DiagnosticIds` · `DiagnosticDescriptors` · the analyzer · its tests · [`AnalyzerReleases.Unshipped.md`](../src/CSharpStyleChecker/AnalyzerReleases.Unshipped.md) · README rule table · demo `Violations/` file and demo README table · `tech-csharp.md` lint list · package CHANGELOG. Docs and samples are not compiled against the rule list. `LineLengthConfig.cs` and `LineMasking.cs` are compiled into both `CSharpStyleChecker` and `CSharpStyleChecker.CodeFixes` as linked internal files, so width parsing and masking changes affect both assemblies. CSC009 reports `FormattableString.Invariant` only when the compilation binds `string.Create` with an interpolated string handler, so its result depends on the target framework: [decision record](decisions/invariant-interpolation.md). CSC009 recognizes the [InvariantStringHelper](#invariantstringhelper) helper by metadata name.
+
+## CSharpStyleChecker.CodeFixes
+
+Provides automatic Roslyn line-length wrapping for `CSC001` in IDEs and `dotnet format analyzers`, targeting `netstandard2.0` against `Microsoft.CodeAnalysis.CSharp.Workspaces`. `LineLengthCodeFixProvider` is the MEF-exported `[Shared]` entry; `LineLengthFixAllProvider` drives iterative multi-pass `Document`/`Project`/`Solution` wrapping; `LineWrapper` dispatches to `CodeLineWrapper` and `CommentLineWrapper` behind the fail-closed `PostWrapValidator` equivalence gate. Bundled inside the single `CSharpStyleChecker` NuGet package and wired for repository projects in [`Directory.Build.targets`](../Directory.Build.targets) ([decision record](decisions/csc001-codefix-packaging.md)). Tests: [`src/CSharpStyleChecker.Tests/`](../src/CSharpStyleChecker.Tests/).
+
+**Invariants:**
+- Zero runtime assembly reference to `CSharpStyleChecker` and zero `DiagnosticAnalyzer` types (keeps `CSharpStyleChecker.dll` free of `Microsoft.CodeAnalysis.Workspaces` for `RS1038` and prevents IDE `AssemblyLoadContext` load failures). Enforced by `WorkspaceIsolationTests`.
+- Every candidate edit passes `PostWrapValidator.IsSafeTransformation` (zero new diagnostics under `DocumentationMode.Diagnose`, identical token stream, `SyntaxFactory.AreEquivalent`, conserved directives, disabled text, block comments, and comment words) and strictly reduces maximum visible line length before replacing text. Enforced by `PostWrapValidator` and `LineWrapper`.
+- Completely stateless singletons; safe for concurrent workspace calls. Enforced by `LineLengthCodeFixProvider` and `LineLengthFixAllProvider`.
+
+**Easy to miss:** `LineLengthConfig.cs` and `LineMasking.cs` are linked from [`src/CSharpStyleChecker/Helpers/`](../src/CSharpStyleChecker/Helpers/) with `CSHARP_STYLE_CHECKER_CODEFIXES` separating their internal namespace for `CSharpStyleChecker.Tests`; changes to `build_property.csc_max_line_length` parsing or literal masking affect both assemblies. Updating `CSharpStyleChecker.csproj` pack items or `Directory.Build.targets` analyzer wiring must keep `CSharpStyleChecker.CodeFixes.dll` bundled alongside `CSharpStyleChecker.dll` and `ExitPoints.dll`.
 
 ## ExitPoints
 

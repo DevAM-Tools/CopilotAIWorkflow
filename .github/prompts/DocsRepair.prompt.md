@@ -7,6 +7,6 @@ agent: agent
 
 Execute `/docs-repair` workflow.
 
-- Read `../copilot-instructions.md` unless it is already in context.
-- Read `../skills/workflow-docs-repair.md`.
+- Read [`copilot-instructions.md`](../copilot-instructions.md) unless it is already in context.
+- Read [`workflow-docs-repair.md`](../skills/workflow-docs-repair.md).
 - Apply rules exactly; do not restate them here.

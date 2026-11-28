@@ -1,7 +1,6 @@
 // Copyright © 2026 DevAM. Licensed under the MIT License. See LICENSE in the repository root.
 
 using System.Collections.Immutable;
-using System.Globalization;
 using CSharpStyleChecker.Diagnostics;
 using CSharpStyleChecker.Helpers;
 using Microsoft.CodeAnalysis;
@@ -14,19 +13,12 @@ namespace CSharpStyleChecker.Analyzers;
 /// Reports lines exceeding the configured maximum visible length.
 /// Masks string and character literal contents. Counts comments and interpolation holes toward the limit.
 /// </summary>
+/// <seealso cref="LineLengthConfig"/>
+/// <seealso cref="LineMasking"/>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class LineLengthAnalyzer : DiagnosticAnalyzer
 {
-    #region Fields
-
-    private const string MaxLineLengthKey = "build_property.csc_max_line_length";
-
-    /// <summary>Default matches the repository line-length limit; editorconfig may override.</summary>
-    private const int DefaultMaxLineLength = 120;
-
-    #endregion
-
-    #region Lifecycle
+    #region Analyzer registration
 
     /// <inheritdoc />
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
@@ -43,18 +35,14 @@ public sealed class LineLengthAnalyzer : DiagnosticAnalyzer
 
     #endregion
 
-    #region Private helpers
+    #region Line-length analysis
 
+    /// <summary>Scans every line in the syntax tree against the configured maximum visible length.</summary>
+    /// <param name="context">Roslyn syntax-tree analysis context.</param>
     private static void AnalyzeSyntaxTree(SyntaxTreeAnalysisContext context)
     {
         AnalyzerConfigOptions options = context.Options.AnalyzerConfigOptionsProvider.GetOptions(context.Tree);
-        int maxLength = DefaultMaxLineLength;
-        if (options.TryGetValue(MaxLineLengthKey, out string value)
-            && int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed)
-            && parsed > 0)
-        {
-            maxLength = parsed;
-        }
+        int maxLength = LineLengthConfig.GetMaxLineLength(options);
 
         SourceText text = context.Tree.GetText(context.CancellationToken);
         LineMaskState state = default;

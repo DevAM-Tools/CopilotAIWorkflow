@@ -6,6 +6,7 @@
   <Folder Name="/src/">
     <Project Path="src/ExitPointGaps/ExitPointGaps.csproj" />
     <Project Path="src/ExitPointGaps.Tests/ExitPointGaps.Tests.csproj" />
+    <Project Path="src/CSharpStyleChecker.CodeFixes/CSharpStyleChecker.CodeFixes.csproj" />
     <Project Path="src/CSharpStyleChecker.Tests/CSharpStyleChecker.Tests.csproj" />
     <Project Path="src/CSharpStyleChecker/CSharpStyleChecker.csproj" />
     <Project Path="src/ExitPoints.Tests/ExitPoints.Tests.csproj" />
