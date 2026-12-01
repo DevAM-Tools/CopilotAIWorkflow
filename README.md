@@ -22,14 +22,15 @@ Each package releases on its own. See the [CSharpStyleChecker](src/CSharpStyleCh
 
 ## Quickstart
 
-Three packages on [nuget.org](https://www.nuget.org/packages?q=Owner%3ADevAM). No extra wiring: add **CSharpStyleChecker** or **InvariantStringHelper** as a `PackageReference`, or register **ExitPointGaps** as a local dotnet tool — `CSharpStyleChecker.CodeFixes` and `ExitPoints` ship inside **CSharpStyleChecker**; no second analyzer or formatter reference.
+Four packages on [nuget.org](https://www.nuget.org/packages?q=Owner%3ADevAM). No extra wiring: add **CSharpStyleChecker** or **InvariantStringHelper** as a `PackageReference`, or register **ExitPointGaps** or **ReqTrace** as a local dotnet tool — `CSharpStyleChecker.CodeFixes` and `ExitPoints` ship inside **CSharpStyleChecker**; no second analyzer or formatter reference.
 
 **Requires:**
 
 | Component | Minimum |
 |-----------|---------|
 | **CSharpStyleChecker** (analyzer) | [.NET SDK 9.0.300+](https://dotnet.microsoft.com/download) or Visual Studio 2022 17.14+ (Roslyn 4.14; see `Directory.Packages.props`) |
-| **ExitPointGaps** (CLI) | .NET SDK 10.0 (local tool manifest) |
+| **InvariantStringHelper** (library) | `net6.0` or later |
+| **ExitPointGaps** / **ReqTrace** (CLI) | .NET SDK 10.0 (local tool manifest) |
 | **This repository** | .NET SDK 10.0.100 or later, including 11.x (`global.json`, `rollForward: latestMajor`) |
 
 **NuGet vs. repo clone:** Adding `CSharpStyleChecker` via NuGet loads analyzers and the `CSC001` code-fix provider from `analyzers/dotnet/cs` (including bundled `CSharpStyleChecker.CodeFixes.dll` and `ExitPoints.dll`) — no MSBuild targets in the package; analyzers apply only on the project that references the package. Cloning this repo applies the analyzer and code-fix provider automatically via root [`Directory.Build.targets`](Directory.Build.targets) (opt out with `ApplyCSharpStyleChecker=false`).
@@ -64,7 +65,7 @@ dotnet tool install ExitPointGaps --version 1.*
 dotnet tool restore   # fresh clone / new machine
 ```
 
-Add MTP to repo-root `global.json` and TUnit to `{Project}.Tests` — see [tech-tunit.md](.github/skills/tech-tunit.md#framework).
+Add MTP to repo-root `global.json` and TUnit to `{Project}.Tests` — see [tech-tunit.md](.github/skills/tech-tunit.md#scope--framework).
 
 | Task | Command |
 |------|---------|
@@ -182,6 +183,10 @@ The same holds for the Google Antigravity rule [`.agents/rules/copilot-ai-workfl
 |-------|-----------|
 | `tech-csharp.md` | `*.cs` in scope — style, types, errors and logging, security, async, thread safety, allocation and performance |
 | `tech-rust.md` | `*.rs` / `Cargo.toml` / `Cargo.lock` in scope |
+| `tech-pyo3.md` | PyO3 (`pyo3`/`maturin` in `Cargo.toml`/`pyproject.toml`, `pyo3::*`, or planning Rust→Python bindings) — crate split, `Bound` API, `py.detach` / free-threading, Pythonic API, typed exceptions, GC cycles, `.pyi` stubs, `maturin` packaging |
+| `tech-rust-c-abi.md` | Rust stable C ABI (`cdylib`/`staticlib` C exports, `extern "C"`, `cbindgen`, or planning a stable C ABI) — opaque handles, `catch_unwind`, allocator symmetry, input validation, callbacks, ABI versioning, C/C++ test harness |
+| `tech-rust-plugins.md` | Rust dynamic plugin systems (`libloading`, `abi_stable`, `stabby`, or planning runtime plugins) — boundary Decision Gate (native vs WASM vs IPC vs hybrid), C-vtable+SDK vs `abi_stable` vs `stabby`, capability negotiation, `Library` drop order, fault isolation, host bridge, fixture `cdylib` tests |
+| `tech-rust-wasm-plugins.md` | Rust WebAssembly plugins (`wasmtime`, `wit-bindgen`, `*.wit`, `wasm32-wasip2`, or planning sandboxed WASM plugins) — Component Model / WIT, fuel/epoch & `StoreLimits` sandboxing, deny-by-default WASI, `.cwasm` safety, `InstancePre`, fixture `.wasm` tests |
 | `tech-python.md` | `*.py` / `pyproject.toml` / `*.pyi` in scope — strict typing |
 | `tech-csharp-profiling.md`, `tech-rust-profiling.md`, `tech-python-profiling.md` | Only when a measurement is needed — profiling without admin rights |
 | `tech-test.md` | Tests or production APIs in scope — case design; host safety (no window, global change, or process flood in a test run) |
@@ -191,6 +196,7 @@ The same holds for the Google Antigravity rule [`.agents/rules/copilot-ai-workfl
 | `tech-web.md` | Product web UI (plan time, even before HTML files) — responsive layout, locked breakpoints per device class, width policy, compact density scale and target sizes per pointer class, state lists as entries, tables that become designed cards, overflow, icon actions and tooltips, muted dark-theme color tokens, CSS/JS placement, a11y |
 | `tech-playwright.md` | Web UI (plan time, even before spec files) — test and debug; create-time illustration verify |
 | `tech-blazor.md` | `.razor` / `.razor.cs` / `.razor.css` — Blazor mechanism on top of `tech-web.md` |
+| `tech-flet.md` | Flet (`flet` in `pyproject.toml` or `import flet`, including at plan time) — Flet 1.x Python UI (`ft.run`, declarative components, single-threaded async loop, session isolation, dark theme, virtualization, security, testing) |
 | `tech-sourcegen.md` | Generator code in scope |
 | `tech-solution.md` | Build files, `.csproj`, `.editorconfig`, `GlobalUsings.cs`, packing or releasing a package, NuGet restore failures from vulnerable packages |
 | `tech-dotnet-rust.md` | .NET → Rust port, `port/**` — Idiom Map, ownership, `Text`, optimizations |
@@ -204,7 +210,7 @@ The same holds for the Google Antigravity rule [`.agents/rules/copilot-ai-workfl
 | `tech-limits.md` | A trust-boundary limit in scope (plan, review) — principles, mechanism, project decisions, audit and register, reference implementations |
 | `tech-instructions.md` | Instructions, skills, prompts, or pointer files in scope — authoring rules, the four doc mechanisms of a new language skill, compaction without loss, workflow-kit change coupling |
 | `workflow-docs-repair.md` | `/docs-repair`; realign docs with code in an existing project; decision cards; resumable ledger |
-| `workflow-port-dotnet-rust.md` | `/port-dotnet-rust`; intake, alignment into `port/MANIFEST.md`, closing audit |
+| `workflow-port-dotnet-rust.md`, `workflow-port-dotnet-rust-books.md` | `/port-dotnet-rust`; intake, alignment into `port/MANIFEST.md`, closing audit; books templates |
 | `workflow-port-dotnet-rust-loop.md` | `/port-dotnet-rust-loop`; autonomous unit loop with balanced books |
 | `workflow-evolve.md` | `/evolve`; continuous requirements-driven development with three human gates |
 | `workflow-dream.md` | `/dream`; consolidate and repair domain knowledge, requirements, test content, and the trace |
@@ -212,7 +218,7 @@ The same holds for the Google Antigravity rule [`.agents/rules/copilot-ai-workfl
 | `workflow-plan.md`, `workflow-plan-templates.md` | `/plan`; the templates load at the writing stage |
 | `workflow-implement.md` | `/implement`; docs per step; briefing; Closing Review |
 | `workflow-review.md`, `workflow-review-templates.md` | `/review`; file mode default; `chat only` opt-in; public-release verdict; the templates load at the output stage |
-| `workflow-council.md` | `/council`; Sweep on `/plan` (five views); `/review` uses Skeptic + Outsider only; Exam on request |
+| `workflow-council.md` | `/council`; Lite/Full decision council, Spec gap check, and Exam on request (Sweep lives in `tech-sweep.md`) |
 | `workflow-commit-message.md` | `/commit-message`; complete message; git after the file is out of scope |
 | `workflow-illustrate.md` | `/illustrate`; didactic HTML zip or SVG-only file; ask before vendoring libraries into `vendor/` |
 
@@ -230,17 +236,17 @@ counts here.
 
 Stages live in workflow skills only. Prompts do not repeat them.
 
-- **Evolve:** `workflow-evolve.md` — dictated input → Spec delta → **Gate A** → one slice at a time: plan, tests first, implement, prove as a user → Heal → **Gate B**. Decisions wait as cards (**Gate E**) while other work continues. The Spec delta also shows the planned components, who may call whom, and a component diagram; Gate A approves them, each slice writes them into `docs/architecture.md`, and the briefing at Gate B shows the diagram after the batch ([decision record](docs/decisions/evolve-architecture-gate.md)). Work is sized S, M, or L. After each step a short progress note in chat says what was just finished and proved, the status of every slice, what comes next, and when you are needed. State, finished slices included, resumes from `spec/state.md`. On request (`/evolve all`), it builds every slice in one run and stops only at Gate A and one final Gate B. Where the tool can start a subagent on another model, a cheaper Builder writes each plan step's tests and code, and the session model checks it ([decision record](docs/decisions/evolve-builder.md))
+- **Evolve:** `workflow-evolve.md` — dictated input → Spec delta → **Gate A** → one slice at a time: plan, tests first, implement with a per-step mini review (`Step check` on all new/modified files + interaction surface for both Size M and L), prove as a user → Heal → **Gate B**. Decisions wait as cards (**Gate E**) while other work continues. The Spec delta also shows the planned components, who may call whom, and a component diagram; Gate A approves them, each slice writes them into `docs/architecture.md`, and the briefing at Gate B shows the diagram after the batch ([decision record](docs/decisions/evolve-architecture-gate.md)). Work is sized S, M, or L. After each step a three-line progress note in chat, starting with `▶`, says what was just finished and proved, what is left, what comes next, and when you are needed; the status of every slice follows at slice closes and gates. State, finished slices included, resumes from `spec/state.md`. On request (`/evolve all`), it builds every slice in one run and stops only at Gate A and one final Gate B. Where the tool can start a subagent on another model, a cheaper Builder writes each plan step's tests and code, and the session model checks it ([decision record](docs/decisions/evolve-builder.md))
 - **Dream:** `workflow-dream.md` — folds accumulated knowledge back into one consistent state: integrity checks, domain inbox and pages, requirements, test content, trace, docs. `touched` after each slice, `full` on request. Never changes production code
 - **Requirements:** `workflow-requirements.md` — atomic, contradiction-free requirements (`REQ-<AREA>-<TOPIC>`) kept in `spec/`, checked against the existing spec; Full or Delta mode; context prose has no IDs; skip reinventing when the user already supplied them; a Spec council hunts gaps before you approve ([decision record](docs/decisions/spec-council.md))
 - **Plan:** `workflow-plan.md` — Interactive, or Autonomous inside `/evolve`; attached docs, sweep, Grill Me on Decision-class points only, locked `How` + Before/After, schematic API and interface snippets immediately before the steps, links to requirements and `TEST-<AREA>-<TOPIC>` cards, step Experience/Acceptance, an **Expected Experience** section right after Step Overview, an Impact search and a required `Docs` field per step, then a requirements walk **and** a conversation walk, Requirements-fit
 - **Implement:** `workflow-implement.md` — read the plan in full, execute steps
   and `TEST-<AREA>-<TOPIC>` content, update the step’s docs and run the Sync
   check, verify requirements at step close (tick `Met` in the linked
-  requirements file), Step `{n}R` on the step’s change, tick accepted finding
+  requirements file), a step check on the step's diff and what it touches, tick accepted finding
   Status in the review Summary together with the finding Status line,
-  a **progress note** in chat after each step (done now, every step's
-  status, next, waiting on you), a **briefing** ranked by where attention pays off (concept, type roles, data
+  a three-line **progress note** (`▶`) in chat after each step (position and
+  what is left, done, next, waiting on you), a **briefing** ranked by where attention pays off (concept, type roles, data
   flow, a card per Judge and Sample file), one full-scope
   **Closing Review** (Exam only on request), and a **run report** in chat on
   every exit (not done, needs you, problems, deviations)
@@ -253,7 +259,7 @@ Stages live in workflow skills only. Prompts do not repeat them.
   before/after code (extra illustration snippets welcome); Section 4.6 links;
   **default** runs tests and writes `reviews/review_<slug>_<n>.md`; static on
   explicit reduced scope; `chat only` / `ohne Review-Datei` opt-in
-- **Council:** `workflow-council.md` — five views in the **same agent** (no subagents); Sweep in `/plan`; Lite/Full on `/council`; Exam on request after the Closing Review; Spec on every draft Spec delta, which hunts gaps (errors, limits, lifecycle, concurrency, testability, architecture) before you approve
+- **Council:** `workflow-council.md` — five views by **one agent** (the session; a Full, Spec, or Exam council in its Full form may run in one fresh-context subagent where the tool allows; a Lite council, a Lite Exam included, stays in the session); Sweep in `/plan`; Lite/Full on `/council`; Exam on request after the Closing Review; Spec on every draft Spec delta, which hunts gaps (errors, limits, lifecycle, concurrency, testability, architecture) before you approve
 - **Docs-repair:** `workflow-docs-repair.md` — existing projects: inventory docs and code units, audit each unit’s claims against code and tests, fix doc-side drift when evidence decides, ask with self-contained `DRIFT-<AREA>-<TOPIC>` decision cards when it does not, hand code-side fixes to `/implement` as findings, backfill doc comments with Related links, the architecture Overview and component sections, concepts, and the domain doc; resumable ledger in `docs-repair/<slug>.md` (git-ignored; durable answers move to `docs/`)
 - **Commit-message:** `workflow-commit-message.md` — named scope, complete specific message (names, before/after, examples) in `commit_message.md`; `CHANGELOG.md` when the scope is a release; git after the file is out of scope
 - **Illustrate:** `workflow-illustrate.md` — teaching design and storyboard first; every motion shows a real state change of the subject; teaching checks at create time; HTML zip, no build; asks before
@@ -262,7 +268,7 @@ Stages live in workflow skills only. Prompts do not repeat them.
 - **Port-dotnet-rust:** `workflow-port-dotnet-rust.md` — complete, content-equivalent .NET → Rust port: Phase 0 intake and machine inventory, Phase 1 human alignment into `port/MANIFEST.md`, Phase 2 autonomous loop, Phase 3 closing audit, with every public member, behavior item, and .NET test booked
 - **Port-dotnet-rust-loop:** `workflow-port-dotnet-rust-loop.md` — autonomous .NET → Rust unit loop on an approved `port/MANIFEST.md`: one unit per iteration (tests first, implement, verify, equivalence hunt), balanced books in `port/`, blockers booked instead of asked, state in `port/STATUS.md`
 
-Review gates and checklist updates: `workflow-implement.md` Stage 2 and plan artifact Task Checklist.
+Review gates and status updates: `workflow-implement.md` Stage 2 and the plan's Step Overview.
 
 ---
 
@@ -277,7 +283,7 @@ Cursor picks up the workflow automatically when this repo (or a copy) is open:
 | Agent skills | Cursor loads `.claude/skills/` for compatibility; each points to `.github/skills/` SSOT. Do not add `.cursor/skills/` — Cursor would list every skill twice |
 | `AGENTS.md` | Overview and SSOT map for any agent reading project instructions |
 
-Natural-language triggers (`plan this feature`, `capture requirements`, `review the PR`, `council this`, `commit message for staged`, `illustrate this API`, `repair the docs`) work the same as slash commands per `copilot-instructions.md` Section 6.
+Natural-language triggers (`plan this feature`, `capture requirements`, `review the PR`, `council this`, `commit message for staged`, `illustrate this API`, `repair the docs`) work the same as slash commands per `copilot-instructions.md` Sections 1 and 6.
 
 ---
 
@@ -323,7 +329,7 @@ Antigravity IDE, App, and CLI.
 | Always-on rules | Antigravity loads [`AGENTS.md`](AGENTS.md) and [`.agents/rules/copilot-ai-workflow.md`](.agents/rules/copilot-ai-workflow.md) on every turn; both point to `.github/copilot-instructions.md` |
 | Skills | [`.agents/skills.json`](.agents/skills.json) adds every pointer in `.claude/skills/`; the agent picks a skill by its description |
 | Workflows | Type `/workflow-plan`, `/workflow-implement`, `/workflow-review`, … followed by the argument, or ask in plain language (`plan this feature`) |
-| Integrated browser | `/browser` drives local Chrome through Chrome DevTools MCP ([`tech-playwright.md` § Integrated browser](.github/skills/tech-playwright.md#integrated-browser)) |
+| Integrated browser | `/browser` drives local Chrome through Chrome DevTools MCP ([`tech-playwright.md` § Integrated browser & IDE debug](.github/skills/tech-playwright.md#integrated-browser--ide-debug)) |
 
 Do not convert the workflows into legacy Antigravity workflows (`.agents/workflows/`). Antigravity deprecated them in
 favor of skills. See [Rules](https://antigravity.google/docs/rules/), [Skills](https://antigravity.google/docs/skills/),
@@ -466,4 +472,4 @@ Copyright © 2026 DevAM. Licensed under MIT. See [LICENSE](LICENSE).
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) (repo / workflow), [CSharpStyleChecker CHANGELOG](src/CSharpStyleChecker/CHANGELOG.md), and [ExitPointGaps CHANGELOG](src/ExitPointGaps/CHANGELOG.md).
+See [CHANGELOG.md](CHANGELOG.md) (repo / workflow), [CSharpStyleChecker](src/CSharpStyleChecker/CHANGELOG.md), [ReqTrace](src/ReqTrace/CHANGELOG.md), [ExitPointGaps](src/ExitPointGaps/CHANGELOG.md), and [InvariantStringHelper](src/InvariantStringHelper/CHANGELOG.md).

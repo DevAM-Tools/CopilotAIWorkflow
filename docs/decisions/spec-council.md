@@ -22,8 +22,8 @@ The maintainer weighed three options:
 
 - A: cheaper per run, and the agent recommended it; the maintainer chose the full check on every delta over the saving.
 - C: the cheapest, but the first architecture would get no critical look.
-- A council in a subagent: Section 4.14 forbids it; the council is structured self-critique in the same session, with the Skeptic written first.
+- One subagent per view: five readers of the same inputs, and the Skeptic-first order is lost. One fresh-context subagent for the whole council is allowed ([evolve-throughput](evolve-throughput.md)).
 
-**Consequences:** Each Spec delta costs a full council: noticeably more tokens and time, also for small changes. A size S fix skips Stage 2 and with it the council. Requirements the council adds are marked `Source: Council`, so the person approves them knowingly. The council is the same agent that wrote the draft; writing the Skeptic first and the fixed gap classes compensate in part. Watch: whether the council finds gaps that the person then rejects as `out` most of the time; then option A becomes the cheaper equal.
+**Consequences:** Each Spec delta costs a full council: noticeably more tokens and time, also for small changes. A size S fix skips Stage 2 and with it the council. Requirements the council adds are marked `Source: Council`, so the person approves them knowingly. Without a fresh-context subagent, the council is the same agent that wrote the draft; writing the Skeptic first and the fixed gap classes compensate in part. Watch: whether the council finds gaps that the person then rejects as `out` most of the time; then option A becomes the cheaper equal.
 
 **Enforced in:** [`workflow-council.md`](../../.github/skills/workflow-council.md) § Spec; [`workflow-requirements.md`](../../.github/skills/workflow-requirements.md) Stage 8; [`workflow-evolve.md`](../../.github/skills/workflow-evolve.md) Stage 2 and Gate A; [`tech-reporting.md`](../../.github/skills/tech-reporting.md) § Spec delta; [`copilot-instructions.md`](../../.github/copilot-instructions.md) §5.1.

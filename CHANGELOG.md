@@ -15,6 +15,50 @@ Package release notes (full detail):
 
 ### Workflow kit
 
+- **New skills** Added [`tech-pyo3.md`](.github/skills/tech-pyo3.md), [`tech-rust-c-abi.md`](.github/skills/tech-rust-c-abi.md), [`tech-rust-plugins.md`](.github/skills/tech-rust-plugins.md), and [`tech-rust-wasm-plugins.md`](.github/skills/tech-rust-wasm-plugins.md) (plus `.claude/skills/tech-*/SKILL.md` pointers, `copilot-instructions.md` §3 triggers, `tech-rust.md` pointers, and `README.md` entries) covering PyO3 Rust-to-Python library bindings (crate split, `Bound` API, `py.detach`, free-threading, Pythonic protocols, exception mapping, GC cycles, `.pyi` stubs, `maturin`), Rust stable C ABI libraries (`cdylib`/`staticlib`, opaque handles, `catch_unwind` panic containment, allocator symmetry, input validation, `cbindgen`, ABI versioning, C/C++ test harnesses), Rust dynamic plugin systems (boundary Decision Gate across native `cdylib`/WASM/IPC/hybrid, thin C-vtable+SDK vs `abi_stable` vs `stabby`, capability negotiation, `Library` drop order, fault isolation, `HostVTable` bridge, fixture `cdylib` tests), and Rust WebAssembly plugins (Component Model / WIT, fuel/epoch & `StoreLimits` sandboxing, deny-by-default WASI, `.cwasm` safety, `InstancePre`, and fixture `.wasm` tests).
+- **New skill** Added [`tech-flet.md`](.github/skills/tech-flet.md) (plus `.claude/skills/tech-flet/SKILL.md` pointer, `copilot-instructions.md` §3 trigger, and `README.md` entry) covering Flet 1.x Python UI best practices and dos/don'ts (`ft.run`, declarative `@ft.component` / `@ft.control`, single-threaded `asyncio` loop, session-state isolation, dark-theme tokens, virtualization, upload security, and Contained/Playwright/`flet test` host-safe testing).
+- **Review fixes** Resolved workflow-kit review findings: aligned `workflow-dream.md` read-only test boundary (lost markers become findings), unified Done-when proof and `Met ✅` timing before Briefing/Closing Review, added `Closing leftovers` and `Closing briefing` rows to `workflow-review-templates.md`, added missing stage-level `Read … now.` directives, repaired broken anchors and stale `§` citations, fixed `.NET 10` MTP `--solution`/`--project` commands and `tech-python.md`/`tech-playwright.md` reference snippets, deduplicated restated rules and `❗` markers, replaced remaining cyclic Mermaid diagrams in workflow skills with text flows, moved `Start lists`/`Undo` (with sub-second PowerShell UTC mtimes and file-write-tool undo) into `copilot-instructions.md` §4.14, closed the C#/Python private doc-lint review skip loophole, and compacted `workflow-evolve.md` below 20 KB (all 42 `.github/` files within budget).
+- **Rule change** `/evolve` now requires the per-step mini review ([step check](.github/skills/workflow-review.md#step-check)
+  on at least every new and modified file in the step's diff plus its interaction surface) after **every** plan step,
+  including Size M and Size L (`workflow-evolve.md`, `workflow-implement.md`). Before: `/evolve` Size M skipped the
+  step check.
+- **Rule change** Redefined the `❗` marker in [`tech-instructions.md`](.github/skills/tech-instructions.md#rules) to a
+  three-criteria salience rule (irreversible harm/security/host boundary, hard workflow/human gate, or frequent silent
+  agent shortcut uncaught by compilers; target ≤ 15 in `copilot-instructions.md`), reducing `❗` markers across the
+  kit from 325 to 140 (~130 rule prefixes + meta references) and updating `Kill shot` in §5.1 to cover Section 4 Errors.
+- **Compaction & fixes** Compacted all 41 SSOT files under `.github/` into short imperative English (−25.9 %,
+  494 KB → 366 KB, bringing 40 of 41 files within size budgets including `copilot-instructions.md` below 24,000 B),
+  trimmed always-on `.claude/skills/*/SKILL.md` / `.github/prompts/*.prompt.md` descriptions (−53.4 %) and bootstrap
+  files (`AGENTS.md`, `CLAUDE.md`, Cursor/Antigravity rules, −50.9 %), replaced dead-linked `MacAddress` with a
+  complete zero-ellipsis `VlanId` worked example in `workflow-port-dotnet-rust-books.md`, normalized CRLF to LF, and
+  fixed cross-file drifts (`Stage 5 Final Report` ref, `workflow-commit-message.md` Grill Me form,
+  `workflow-docs-repair.md` Mermaid cycle, `tech-reporting.md` `Concept` condition, `workflow-council.md` `## Stages`,
+  and `.NET 10` `--treenode-filter` syntax).
+- **Rule change** Subagents are optional instead of forbidden: where the tool runs one reliably, the Closing Review
+  and a Full, Spec, or Exam council in its Full form run in a
+  [fresh context](.github/skills/workflow-review.md#fresh-context). Before: every review and council ran in the
+  session that wrote the work.
+- **Rule change** Each step gets a [step check](.github/skills/workflow-review.md#step-check) on its diff, its
+  callers, and the earlier steps it touches, instead of a full review per step. The Closing Review reuses the final
+  test run and re-reviews only fixes; rules a build analyzer enforces are proven by the build. Before: Step {n}R ran
+  a full /review after every step.
+- **Rule change** A Builder reads the shared plan sections and its own step, not the whole plan; every plan step must
+  [stand alone](.github/skills/workflow-plan-templates.md#shared-block). Before: each Builder read the whole plan.
+- **Rule change** Builder handoffs hold at most ~5 production files and ~600 lines, go to one Builder per slice where
+  the tool allows, and report their build count; the [brief](.github/skills/workflow-evolve.md#builder) names reads,
+  commands, a self-check, and the stop rule. Before: one Builder per whole step with a free hand on reading and
+  building.
+- **Rule change** `/evolve` continues with the next slice in the same session until Gate B; a summarized context
+  resumes from `spec/state.md` ([§ Context](.github/skills/workflow-evolve.md#context)). Before: one slice per
+  session on context windows up to 200k tokens or unknown.
+- **Rule change** The [progress note](.github/skills/tech-reporting.md#progress-note) is a three-line quote block that
+  starts with ▶ and says what is left; the full slice or step list prints only at closes and gates. Before: five
+  fields with every item after each step.
+- **Rule change** A plan step's status lives in the Step Overview only (no Task Checklist, no Shared Block status
+  line); `reqtrace check` runs once when a step, stage, or Spec delta closes; Gate B over several slices shows a
+  [batch head](.github/skills/tech-reporting.md#batch-head) that links the slice briefings; a touched dream reuses
+  the Closing Review's docs results. Before: three status surfaces, a check after each edit, a second full
+  briefing, and repeated checks.
 - Run the workflows in [Google Antigravity](README.md#google-antigravity-usage-vs-code-extension) (VS Code extension,
   IDE, App, CLI). An always-on rule maps the tools, and `.agents/skills.json` adds the shared `.claude/skills/`
   pointers, so `/workflow-plan` and the other skills work without a second copy.
