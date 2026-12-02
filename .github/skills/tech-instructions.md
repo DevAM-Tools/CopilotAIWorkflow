@@ -96,12 +96,12 @@ Files below change together; nothing compiles them. Skill names below live under
 | Add a term | `copilot-instructions.md` §5.1 |
 | Change Shared Block / Summary | `workflow-implement.md` and companion template skills |
 | Change run report (`tech-reporting.md`) | `workflow-implement.md` Stage 6 & § Review until clean · `workflow-docs-repair.md` · `workflow-port-dotnet-rust-loop.md` · `workflow-evolve.md` · `workflow-dream.md` |
-| Change doc set or doc sections | `tech-docs.md` § Doc set · `tech-docs-templates.md` · `workflow-docs-repair.md` |
+| Change doc set or doc sections | `tech-docs.md` § Doc set · `tech-docs-templates.md` · `workflow-docs-repair.md` · `workflow-review.md` § Docs |
 | Change test layers / Code tests ledger | `tech-test.md` § Two layers, § Code tests · `tech-spec.md` § Test card · `workflow-implement.md` Stage 2 item 3, Stage 3 · `workflow-evolve.md` Stage 4, § Builder · `workflow-review.md` § Tests · `copilot-instructions.md` §4.5 |
 | Change spec format / integrity check | `tech-spec.md` · `tech-reqtrace.md` · `workflow-requirements.md` · `workflow-plan-templates.md` · `workflow-dream.md` · `workflow-review.md` § Trace |
 | Change `reqtrace` CLI / rule / output | `src/ReqTrace/` · `docs/agents.md` · `tech-reqtrace.md` · `src/ReqTrace/PACKAGE_README.md` |
 | Change when `accept` runs | `tech-reqtrace.md` § When to run what, § Accept · `workflow-requirements.md` · `workflow-plan.md` · `workflow-implement.md` Stage 6 · `workflow-evolve.md` Gate A & B |
-| Change gate or `spec/state.md` | `workflow-evolve.md` · `tech-reporting.md` · §5.1 |
+| Change gate or `evolve/state.md` | `workflow-evolve.md` · `workflow-dream.md` · `tech-reporting.md` · `tech-spec.md` · `tech-docs.md` · §5.1 · `.gitignore` · `README.md` |
 | Change progress note field/point | `tech-reporting.md` § Progress note · `workflow-implement.md` Stage 2 item 12 · `workflow-evolve.md` · §5.1 |
 | Change breakpoint | `tech-web.md` · `tech-playwright.md` |
 | Change tooltip open/close | `tech-web.md` § Icons and tooltips · `tech-playwright.md` § Specs · `workflow-review.md` **UI** hunt |

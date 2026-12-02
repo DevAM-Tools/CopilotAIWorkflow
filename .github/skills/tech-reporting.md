@@ -27,7 +27,7 @@ Write every human-facing packet so a person judges it fast without asking back.
 
 ## Decision card
 
-Saved Section 4.16 question in `spec/open.md` (or run report without spec):
+Saved Section 4.16 question in `evolve/open.md` (git-ignored; or run report without `/evolve`):
 
 ```markdown
 ### Q-EXPORT-ATOMIC-ADD — Two parallel creates can both succeed
@@ -39,7 +39,7 @@ Status: waiting · Blocks: saving exports · Continues: listing exports
 ```
 
 - ID: `Q-<AREA>-<TOPIC>` (`tech-spec.md` token rules). Show title + full text to a person, never ID alone.
-- `Status`: `waiting` · `answered` · `applied`. Remove from `spec/open.md` once applied (outcome lives at its home).
+- `Status`: `waiting` · `answered` · `applied`. When answered, land the rationale and outcome directly in `docs/decisions/<slug>.md` (ADR) and/or `spec/` (forbidden citations: `tech-docs.md` § Doc set), fill **Applied**, and remove the card from `evolve/open.md`.
 - Always fill `Continues` (what proceeds meanwhile, or `nothing — {why}`). Copy chat answers into **Answer**.
 
 ## Blocker
@@ -80,7 +80,7 @@ Gate A packet (`reviews/delta_<slug>.md`; show same text in chat). ❗ Where `re
 **Host effects:** {per Visible/Global/Heavy card: effect, options, recommendation (`tech-test.md` § Host safety); or `none`}
 **Public API / agent surface / limits / dependencies:** {snippet/row; or `none`}
 **Architecture:** {`unchanged` + owners; or Overview rows, link to `reviews/delta_<slug>_components.svg`, choices + rejected options (`workflow-evolve.md` Stage 2)}
-**Builder:** {tool model string or `none — {reason}`; omit once `spec/state.md` sets `Builder`}
+**Builder:** {tool model string or `none — {reason}`; omit once `evolve/state.md` sets `Builder`}
 **Council:** {verdict + link to `councils/council_<slug>-spec.md`; each gap + action + landing}
 **Domain facts added:** {links; or `none`}
 **Needs an answer:** {full cards; or `none`}
@@ -178,7 +178,7 @@ Gate B packet for multi-slice batches (`reviews/briefing_batch-<first>-<last>.md
 
 Short chat status after each step of a long run (points named by workflow):
 - Print immediately as its own message at each named point (never batch for run report); print and continue (never ask/wait).
-- ❗ Read every field from updated state files (Step Overview, `spec/state.md`, requirements) — never from memory.
+- ❗ Read every field from updated state files (Step Overview, `evolve/state.md`, requirements) — never from memory.
 - Format as 3-line quote block starting with `▶` (add 4th `{Items}` line with Section 5 statuses only at workflow-named points). Omit `{met}/{total}` when no requirements are linked.
 - **Done:** user-visible outcome + command + result (never just stage name / "done" / "as planned"). **left:** counts of non-`✅` items (never time estimates). Name open decisions by title, link plan (never paste steps/findings/test lists). Replace last point with run report.
 

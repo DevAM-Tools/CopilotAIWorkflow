@@ -13,9 +13,9 @@ Edit knowledge only. ❗ Never change production code or tests here; turn needed
 | `touched` | Areas and domain topics of last slice | End of each `/evolve` slice |
 | `full` | All areas, one at a time | On request; `/evolve` proposes after 10 slices or 20 inbox lines |
 
-In `touched` right after a Ready Closing Review of the same slice — when nothing changed since except `reviews/` and `spec/state.md` — reuse that review's Docs hunt for Stage 5 items 2–3 and cite the review file in the run report. Run Stages 1–4, Stage 5 item 1, and Stage 6 in full.
+In `touched` right after a Ready Closing Review of the same slice — when nothing changed since except `reviews/` and `evolve/state.md` — reuse that review's Docs hunt for Stage 5 items 2–3 and cite the review file in the run report. Run Stages 1–4, Stage 5 item 1, and Stage 6 in full.
 
-In `full` on a ≤ 200k-token context window, process one area per session and record position in `spec/state.md`.
+In `full` on a ≤ 200k-token context window, process one area per session and record position in `evolve/state.md`.
 
 ## Authority
 
@@ -69,7 +69,7 @@ Run `reqtrace check`, then search remaining `tech-spec.md` integrity checks. Boo
 - Run `reqtrace check` → 0 Errors, except C3 on cards whose requirement this dream reworded (list under **Not done** for next review's **Meaning** hunt; the writer never confirms its own change).
 - Never run `accept` (no user approval here).
 - Read `workflow-review-templates.md` now when filing code-side fixes in `reviews/review_dream-<slug>_<n>.md` for `/implement`.
-- Update `Last dream` in `spec/state.md` from `git rev-parse --short HEAD`.
+- Update `Last dream` in `evolve/state.md` from `git rev-parse --short HEAD`.
 
 ## Completion
 

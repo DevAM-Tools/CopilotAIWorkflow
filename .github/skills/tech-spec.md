@@ -8,12 +8,12 @@ Load on `/requirements`, `/plan`, `/implement`, `/review`, `/evolve`, `/dream`, 
 spec/index.md                  System picture, user groups, boundary, scope; area table
 spec/requirements/<area>.md    REQ entries for one area
 spec/tests/<area>.md           TEST cards for one area
-spec/state.md                  Loop position (workflow-evolve.md)
-spec/open.md                   Waiting decision cards
 docs/domain/index.md           Domain page table
 docs/domain/<topic>.md         One topic
 docs/domain/inbox.md           Unsorted captured facts
 ```
+
+- Keep `spec/` pure product truth (plus `spec/trace.lock` and `spec/trace.ignore` when tracked). Ephemeral `/evolve` state (`evolve/state.md`, `evolve/open.md`) stays git-ignored outside `spec/` (forbidden citations: `tech-docs.md` § Doc set).
 
 - Use lowercase `<area>` (`REQ-EXPORT-…` → `spec/requirements/export.md`). Split files over ~300 lines into `<area>-<topic>.md` (keep IDs; update index).
 - Create files with their first entry (no empty shells). Requirement files may hold intro prose, `## User stories`, and `## Retired`.

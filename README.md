@@ -228,7 +228,7 @@ Always-on policy: [`.github/copilot-instructions.md`](.github/copilot-instructio
 (terms in §5.1). Skills load only on trigger. Do not record instruction line
 counts here.
 
-`spec/` and `docs/domain/` are tracked. `plans/`, `reviews/`, `councils/`, `illustrations/`, and `docs-repair/` are git-ignored workflow history. Existing files there are historical unless the user names one. Follow the matching workflow-skill templates, not those artifacts.
+`spec/` and `docs/domain/` are tracked. `plans/`, `reviews/`, `councils/`, `illustrations/`, `docs-repair/`, and `evolve/` are git-ignored workflow history and ephemeral `/evolve` state ([decision record](docs/decisions/public-repo-hygiene.md)). Existing files there are historical unless the user names one. Follow the matching workflow-skill templates, not those artifacts.
 
 ---
 
@@ -236,7 +236,7 @@ counts here.
 
 Stages live in workflow skills only. Prompts do not repeat them.
 
-- **Evolve:** `workflow-evolve.md` — dictated input → Spec delta → **Gate A** → one slice at a time: plan, tests first, implement with a per-step mini review (`Step check` on all new/modified files + interaction surface for both Size M and L), prove as a user → Heal → **Gate B**. Decisions wait as cards (**Gate E**) while other work continues. The Spec delta also shows the planned components, who may call whom, and a component diagram; Gate A approves them, each slice writes them into `docs/architecture.md`, and the briefing at Gate B shows the diagram after the batch ([decision record](docs/decisions/evolve-architecture-gate.md)). Work is sized S, M, or L. After each step a three-line progress note in chat, starting with `▶`, says what was just finished and proved, what is left, what comes next, and when you are needed; the status of every slice follows at slice closes and gates. State, finished slices included, resumes from `spec/state.md`. On request (`/evolve all`), it builds every slice in one run and stops only at Gate A and one final Gate B. Where the tool can start a subagent on another model, a cheaper Builder writes each plan step's tests and code, and the session model checks it ([decision record](docs/decisions/evolve-builder.md))
+- **Evolve:** `workflow-evolve.md` — dictated input → Spec delta → **Gate A** → one slice at a time: plan, tests first, implement with a per-step mini review (`Step check` on all new/modified files + interaction surface for both Size M and L), prove as a user → Heal → **Gate B**. Decisions wait as cards (**Gate E**) while other work continues. The Spec delta also shows the planned components, who may call whom, and a component diagram; Gate A approves them, each slice writes them into `docs/architecture.md`, and the briefing at Gate B shows the diagram after the batch ([decision record](docs/decisions/evolve-architecture-gate.md)). Work is sized S, M, or L. After each step a three-line progress note in chat, starting with `▶`, says what was just finished and proved, what is left, what comes next, and when you are needed; the status of every slice follows at slice closes and gates. State, finished slices included, resumes from `evolve/state.md`. On request (`/evolve all`), it builds every slice in one run and stops only at Gate A and one final Gate B. Where the tool can start a subagent on another model, a cheaper Builder writes each plan step's tests and code, and the session model checks it ([decision record](docs/decisions/evolve-builder.md))
 - **Dream:** `workflow-dream.md` — folds accumulated knowledge back into one consistent state: integrity checks, domain inbox and pages, requirements, test content, trace, docs. `touched` after each slice, `full` on request. Never changes production code
 - **Requirements:** `workflow-requirements.md` — atomic, contradiction-free requirements (`REQ-<AREA>-<TOPIC>`) kept in `spec/`, checked against the existing spec; Full or Delta mode; context prose has no IDs; skip reinventing when the user already supplied them; a Spec council hunts gaps before you approve ([decision record](docs/decisions/spec-council.md))
 - **Plan:** `workflow-plan.md` — Interactive, or Autonomous inside `/evolve`; attached docs, sweep, Grill Me on Decision-class points only, locked `How` + Before/After, schematic API and interface snippets immediately before the steps, links to requirements and `TEST-<AREA>-<TOPIC>` cards, step Experience/Acceptance, an **Expected Experience** section right after Step Overview, an Impact search and a required `Docs` field per step, then a requirements walk **and** a conversation walk, Requirements-fit
@@ -355,6 +355,10 @@ repository.
 
 Keep the destination's project instructions, documentation, copyright, and license files. Put additional project rules
 in the optional root `custom_instructions.md`.
+Add the canonical ignore rules from [`.github/skills/tech-docs-templates.md` § `.gitignore`](.github/skills/tech-docs-templates.md#gitignore)
+to the destination's `.gitignore` so ephemeral workflow artifacts (`plans/`, `reviews/`, `councils/`, `illustrations/`,
+`docs-repair/`, `evolve/`, `commit_message.md`) stay local, and uncomment the optional block if the repository is a
+public clean-room repo that keeps AI/ReqTrace tooling local ([decision record](docs/decisions/public-repo-hygiene.md)).
 Open the destination repository root in the intended tool and verify that its entry point reaches the copied instructions.
 
 ---

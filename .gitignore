@@ -399,13 +399,14 @@ FodyWeavers.xsd
 *.msm
 *.msp
 
-# Workflow history (plans, reviews, briefings, councils, illustrations, docs-repair ledgers).
-# Durable outcomes move to docs/ (tech-docs.md § Doc set); these folders stay local.
+# Workflow history and ephemeral /evolve state (plans, reviews, briefings, councils, illustrations, docs-repair ledgers).
+# Durable outcomes move to docs/ and spec/ (tech-docs.md § Doc set); these folders stay local.
 /plans/
 /councils/
 /reviews/
 /illustrations/
 /docs-repair/
+/evolve/
 
 # Temporary local experiments (Blazor Playwright demo, etc.)
 /tmp/

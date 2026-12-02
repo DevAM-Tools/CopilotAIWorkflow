@@ -31,7 +31,7 @@ weaker Builder cannot build them wrong; instructions and templates stay; trace b
 - A handoff holds at most ~5 production files and ~600 production lines; one Builder serves a slice where the tool
   can continue it; the brief names reads, edit form, commands, a self-check, and the stop rule; the report counts
   builds and test runs.
-- `/evolve` continues across slices in one session until Gate B; a summarized context resumes from `spec/state.md`;
+- `/evolve` continues across slices in one session until Gate B; a summarized context resumes from `evolve/state.md` ([public-repo-hygiene](public-repo-hygiene.md));
   on a tool that neither summarizes nor reports its context, the Lead rereads the skill and the state at each slice
   start.
 - The progress note is a three-line quote block that starts with `▶` and says what is left.
@@ -58,7 +58,7 @@ Review, so the Closing Review is never skipped for size L. Watch
 the build count in Builder reports and tune the handoff size from it. The write guard after a subagent returns
 compares the start lists (`copilot-instructions.md` §4.14) and undoes only tracked text files from `HEAD`; a file the run
 created, a binary file, or a file under a git-ignored workflow folder is reported, never deleted. Residual risk: an edit under
-`plans/`, `reviews/`, or `councils/` is not seen; the brief's **Never** line and the Closing Review guard it.
+`plans/`, `reviews/`, `councils/`, or `evolve/` is not seen; the brief's **Never** line and the Closing Review guard it.
 
 **Enforced in:** [`copilot-instructions.md`](../../.github/copilot-instructions.md) §4.14, §5, §5.1;
 [`workflow-review.md`](../../.github/skills/workflow-review.md) § Fresh context, § Step check, § Modes;
@@ -71,4 +71,4 @@ created, a binary file, or a file under a git-ignored workflow folder is reporte
 [`tech-reqtrace.md`](../../.github/skills/tech-reqtrace.md) § When to run what;
 [`workflow-dream.md`](../../.github/skills/workflow-dream.md) § Modes.
 
-**Size:** After compaction and deduplication, `tech-reporting.md`, `workflow-review.md`, `workflow-evolve.md`, and `tech-reqtrace.md` are all within `tech-instructions.md` § Size budgets.
+**Size:** After compaction and deduplication, `tech-reporting.md`, `workflow-review.md`, and `tech-reqtrace.md` are within `tech-instructions.md` § Size budgets; `workflow-evolve.md` carries a documented exception in [requirements-driven-loop](requirements-driven-loop.md).

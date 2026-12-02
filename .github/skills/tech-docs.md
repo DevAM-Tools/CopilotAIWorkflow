@@ -12,13 +12,13 @@ Load whenever code, comments, or project docs are in scope (`/plan`, `/implement
 | `docs/domain/` | Glossary, sourced domain rules, external facts (`tech-spec.md` § Domain knowledge) | True even if code were rewritten |
 | `docs/decisions/<slug>.md` | Context, decision, rejected options, consequences | Answers "why A not B" |
 | `docs/agents.md` | How agents call the product (`tech-agent-access.md`) | Agent needs it to use software |
-| `spec/` | Requirements, test content, trace, loop state (`tech-spec.md`) | States what software must do |
+| `spec/` | Requirements, test content, trace (`tech-spec.md`) | States what software must do |
 
 - ❗ Keep at minimum `README.md` and `docs/architecture.md` per project (single-component projects may use `## Architecture` in `README.md`). Create missing ones on production edits (Overview from build files + touched component sections).
 - Create `concepts.md`, `docs/domain/`, and ADRs with their first fact; never create empty shells.
 - Use relative links (Section 4.6): e.g. from `plans/`/`reviews/`, [`src/Foo.cs`](../src/Foo.cs). Bare backticks, absolute paths, and unlinked names are insufficient.
 - Optional: `docs/guides/<slug>.md`, `CHANGELOG.md`. Keep contracts in doc comments and why-comments at code; docs link symbols instead of copying signatures.
-- Never cite git-ignored workflow folders (`plans/`, `reviews/`, `councils/`, `illustrations/`, `docs-repair/`) from product docs; move durable outcomes to their home in the same run (Section 4.6).
+- Never cite git-ignored workflow folders (`plans/`, `reviews/`, `councils/`, `illustrations/`, `docs-repair/`, `evolve/`), `state.md`, `open.md`, or `Q-*` decision card IDs from any public product doc (`README.md`, `docs/**`, `spec/**`; exempt workflow-kit files and kit docs describing the kit in a kit repo); move durable outcomes to their home (`docs/decisions/<slug>.md`, `spec/`, `docs/`) in the same run (Section 4.6). Standard `.gitignore` contract: `tech-docs-templates.md` § `.gitignore`.
 
 ## Reading tiers
 
@@ -127,6 +127,7 @@ Run at plan-step close, per finding fix, and in review **Docs** hunt (scope: tou
 4. Verify learned knowledge landed in its home.
 5. Grep every link, path, and backticked symbol; verify documented commands run (full review) or match build files (static review).
 6. Verify zero history comments and zero facts copied outside their home.
+7. **Public-repo hygiene** (git-tracked product files: code, `README.md`, `docs/**`, `spec/**`; exempt workflow-kit files and kit docs describing the kit in a kit repo): verify zero workstation leaks (local paths such as `/mnt/...`, `C:\...`, `E:\...`, `/Users/...`, `/home/...`; local WSL distro names or local-machine assumptions), zero leaked ephemeral AI workflow files or markers (`state.md`, `open.md`, `Builder:` model names, `Gates:`, `Last dream`, citations to `plans/`, `reviews/`, `councils/`, `illustrations/`, `docs-repair/`, `evolve/`, or `Q-*` IDs), and when porting/rebuilding, target-language hygiene in `docs/reference/` and `docs/concepts.md` (no leftover source-language exception types, BCL APIs, or private field names).
 
 Record one line at close:
 ```text
@@ -135,6 +136,6 @@ Sync check: updated docs/architecture.md § Run (Easy to miss), docs/domain/bill
 
 ## Review severity
 
-- **Error:** missing/contract-less doc comment; usage-listing Related; failed comment-only read; stale doc/comment/diagram; missing minimum doc (§ Doc set); missing required diagram; component-diagram edges ≠ **May depend on**; ASCII art; invalid SVG form (`tech-docs-templates.md`); history comment; unapproved/undocumented architecture break; uncaptured knowledge; redundant file header; missing `Sync:` end; broken link/path/symbol; failing documented command; fact copied outside home.
+- **Error:** missing/contract-less doc comment; usage-listing Related; failed comment-only read; stale doc/comment/diagram; missing minimum doc (§ Doc set); missing required diagram; component-diagram edges ≠ **May depend on**; ASCII art; invalid SVG form (`tech-docs-templates.md`); history comment; unapproved/undocumented architecture break; uncaptured knowledge; redundant file header; missing `Sync:` end; broken link/path/symbol; failing documented command; fact copied outside home; public-repo hygiene leak outside kit-repo kit files/docs (workstation path/assumption, ephemeral workflow file/marker or `Q-*` citation in tracked product docs/specs, or leftover source-language symbols in target-language reference/concept docs).
 - **Cosmetic:** comment restating code; missing tag; non-content section name (`Helpers 2`); Overview >1 screen.
 - Change-scoped reviews (Step check, finding fix) file untouched pre-existing gaps once as one non-blocking Refactoring finding naming `/docs-repair`; file-scoped `/review` files them as Errors.

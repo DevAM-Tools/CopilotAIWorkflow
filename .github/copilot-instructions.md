@@ -257,7 +257,7 @@ Tick all status surfaces of an item together. Plan step: Step Overview row (`/ev
 | Kill shot | Flaw failing a requirement, a ❗ rule, or a Section 4 Error; forces **Does not hold** |
 | Briefing | `reviews/briefing_<slug>.md`: human packet of what shipped; batch head links several (`tech-reporting.md`) |
 | Spec delta | Human packet of requirement changes (`reviews/delta_<slug>.md`) |
-| Decision card | Saved question for a person (`spec/open.md`) |
+| Decision card | Saved question for a person (`evolve/open.md`) |
 | Slice | Smallest user-tryable set of requirements |
 | Gate A / E / B | Human stops of `/evolve`: Spec · Escalation · Release |
 | Lead | `/evolve` session: plans, cards, checks, reviews, gates |

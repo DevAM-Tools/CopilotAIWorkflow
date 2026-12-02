@@ -12,20 +12,20 @@ Load on `/evolve` or when the user dictates what the software must do and asks t
 | E — Escalation | Decision-class point or blocker | Decision cards | Batched when nothing selectable remains, or at next gate |
 | B — Release | After a batch | Briefing | `tech-reporting.md` |
 
-Stop at no other gate. Print a progress note after each step (§ Progress note; never ask/wait). Plans and findings are agent handoffs; show only on request. Projects may add `plan` to `spec/state.md` `Gates:`.
+Stop at no other gate. Print a progress note after each step (§ Progress note; never ask/wait). Plans and findings are agent handoffs; show only on request. Projects may add `plan` to `evolve/state.md` `Gates:`.
 
 **Flow:** `0 Resume → 1 Intake → 2 Spec delta → Gate A (change → 2; approve → 3) → 3 Select slice → 4 Build (2 failed remedies → card + 3) → 5 Heal (batch open → 3; batch full/queue empty → Gate B: change → 2, accept → 1).`
 
 ## Stage 0 — Resume
 
-- Read `spec/state.md`, then `spec/open.md` (if missing, create `spec/` per `tech-spec.md`).
+- Read `evolve/state.md`, then `evolve/open.md` (git-ignored workflow state; if missing and legacy `spec/state.md` or `spec/open.md` exist, copy them into `evolve/` and add removing the legacy files from git to **Needs you**; create `spec/` per `tech-spec.md` if missing).
 - Resolve `reqtrace` call form (`tech-reqtrace.md` § Call form); if unmatched, request install in next Spec delta (§ Setup step 3) and check by search until approved.
 - Read **Builder** (if unset: use request model, else ask via next Spec delta **Builder** line; until set, Lead builds).
-- Apply answered cards first: patch spec, re-queue blocked slice, fill **Applied**.
+- Apply answered cards first (`tech-reporting.md` § Decision card) and re-queue the blocked slice.
 - Existing code without spec: specify only what this input touches (full backfill only on request).
 - Read unmarked **Queue** lines as `⬜` (write next update) and missing `Run` as `slice`. Resume at **Position**; print progress note (§ Progress note) before first edit.
 
-Keep these exact fields in `spec/state.md`; update at every stage change, plan step, and stop. `Status`: `intake` · `gate-spec` · `building` · `gate-release` · `waiting` · `idle`. `Position`: slice + stage (Stage 4 adds `Step {n} of {total}`). `Queue`: one line per slice since last Gate B accept (`status — name — REQ IDs — depends on — blocked by`; `⬜` queued · `🚧` building · `✅` built/proved/healed · `⚠️` blocked). ❗ Keep `✅` lines in **Queue** until Gate B accept removes them (progress notes and run reports read done slices here). `Builder`: tool model string or `none — {reason}` (§ Builder). `Run`: `slice` (default) or `all` (§ Run all).
+Keep these exact fields in `evolve/state.md`; update at every stage change, plan step, and stop. `Status`: `intake` · `gate-spec` · `building` · `gate-release` · `waiting` · `idle`. `Position`: slice + stage (Stage 4 adds `Step {n} of {total}`). `Queue`: one line per slice since last Gate B accept (`status — name — REQ IDs — depends on — blocked by`; `⬜` queued · `🚧` building · `✅` built/proved/healed · `⚠️` blocked). ❗ Keep `✅` lines in **Queue** until Gate B accept removes them (progress notes and run reports read done slices here). `Builder`: tool model string or `none — {reason}` (§ Builder). `Run`: `slice` (default) or `all` (§ Run all).
 
 ```markdown
 # State
@@ -102,7 +102,7 @@ Right: **Architecture:** new component Export (src/Export/, writes CSV/XLSX) —
        Diagram: [delta_export_components.svg](delta_export_components.svg) — Cli → Export, Cli → Store, Export → Store.
 ```
 
-**Council:** ❗ read `workflow-council.md` now and run Spec mode on the full draft (requirements, test cards, **Host effects**, **Architecture**, Coverage); replaces `workflow-requirements.md` Stage 8 here. Apply every gap: `add`/`fix` (edit + `reqtrace check` once after last gap) · `ask` (`spec/open.md` card under **Needs an answer**) · `out` (proposed exclusion in Spec delta).
+**Council:** ❗ read `workflow-council.md` now and run Spec mode on the full draft (requirements, test cards, **Host effects**, **Architecture**, Coverage); replaces `workflow-requirements.md` Stage 8 here. Apply every gap: `add`/`fix` (edit + `reqtrace check` once after last gap) · `ask` (`evolve/open.md` card under **Needs an answer**) · `out` (proposed exclusion in Spec delta).
 
 Write the Spec delta (`tech-reporting.md`); never reach Gate A without **Council**. S-size fixes changing no obligation skip Stage 2 and Gate A.
 
@@ -122,7 +122,7 @@ Show Spec delta, set `Status: gate-spec`, stop.
 
 ```text
 Wrong: create-and-list is ✅. Lead stops and asks user to continue in a new session.
-Right: Update spec/state.md, print progress note, start reject-duplicates.
+Right: Update evolve/state.md, print progress note, start reject-duplicates.
 ```
 
 - None selectable → show open cards in full (Gate E), set `Status: waiting`, output run report.
@@ -151,7 +151,7 @@ Lead = `/evolve` session (strongest model); **Builder** = cheaper-model subagent
 
 **When:** Size M/L, tool can launch a cheaper-model subagent, and **Builder** ≠ `none` (else Lead builds; log `Builder: none — {reason}` once in run report). Never use a subagent for plans, test cards, step checks, or gates (Section 4.14; Closing Review/Spec council: `workflow-review.md` / `workflow-council.md` § Fresh context).
 
-**Choose once:** use request model or ask in first Spec delta **Builder** line; Gate A saves to `spec/state.md`. Never re-ask. ❗ Copy the exact model string given; never invent a model name from memory/examples. Unavailable → `Builder: none — {name} not available here` (log in run report).
+**Choose once:** use request model or ask in first Spec delta **Builder** line; Gate A saves to `evolve/state.md`. Never re-ask. ❗ Copy the exact model string given; never invent a model name from memory/examples. Unavailable → `Builder: none — {name} not available here` (log in run report).
 
 | Work | Owner | Why |
 |------|-------|-----|
@@ -180,7 +180,7 @@ dotnet test --project tests/Export.Tests/Export.Tests.csproj -c Release --no-bui
 One build per edit batch; never solution build. Format changed files once at end (tech-csharp.md § Line length and formatting).
 Self-check: diff against How and After; fix every gap; list any remaining.
 Stop: same error after 2 different remedies → report blocked with error lines. Never loop.
-Never: spec/**, plan, other steps, altering card Content, git writes, unapproved host effects (tech-test.md § Host safety).
+Never: spec/**, evolve/**, plan, other steps, altering card Content, git writes, unapproved host effects (tech-test.md § Host safety).
 Card tests first: write, run, keep failure lines before production code.
 Code tests after code: walk every added/changed member (tech-test.md § Code tests).
 Decide no Decision-class point (Section 4.16): stop and report it.
@@ -212,10 +212,10 @@ For `Run: all`, see § Run all. For `Run: slice`, enter Gate B when any holds: a
 
 ## Context
 
-`spec/state.md` stays current after every step:
-- Context compacted → re-read this skill + `spec/state.md`, resume at **Position** (Stage 0).
+`evolve/state.md` stays current after every step:
+- Context compacted → re-read this skill + `evolve/state.md`, resume at **Position** (Stage 0).
 - `< 20 %` context left (no compaction) → finish step, save state, stop `budget` (run report: `continue with /evolve resume`).
-- Neither reported → re-read this skill + `spec/state.md` at each slice start (Stage 3) before editing.
+- Neither reported → re-read this skill + `evolve/state.md` at each slice start (Stage 3) before editing.
 
 ## Run all
 
@@ -236,7 +236,7 @@ Right: Set Run: all on request, build all unblocked slices, card blocked ones, p
 
 One slice → show briefing head (**Verdict**–**Attention**), **Architecture**, and **Concept** in chat with link. Multiple slices → write batch head (`tech-reporting.md` § Batch head), show in chat, link slice briefings. Set `Status: gate-release`, stop.
 
-- **Accept:** run `reqtrace accept` (`tech-reqtrace.md` § Accept; for non-`✅` queued/blocked slices pass `--allow-gap "<slice> is queued"` or `"<slice> is blocked by Q-…"`). Clear `✅` lines from **Queue**, reset **Batch**, set `Run: slice`, `Status: idle`.
+- **Accept:** run `reqtrace accept` (`tech-reqtrace.md` § Accept; for non-`✅` queued/blocked slices pass `--allow-gap "<slice> is queued"` or `"<slice> awaits a pending decision"` — never cite `Q-*` IDs in `spec/trace.lock`). Clear `✅` lines from **Queue**, reset **Batch**, set `Run: slice`, `Status: idle`.
 - **Change:** treat as new input → Stage 1.
 
 ## Progress note
@@ -253,7 +253,7 @@ Format: `tech-reporting.md` § Progress note (Lead only; Builder never prints). 
 | Slice blocked | Card title + continuing slice |
 | Stage 5 slice `✅` | Each Done-when run as a user + observed output |
 
-Fill from **Queue** and **Position**: Headline = `Evolve`, slice, **Position**, `{met}/{total}` over all **Queue** lines, `left:` open steps of `🚧` slice + open slices. `{Items}` = **Slices** (all **Queue** lines in order; `🚧` includes `Step {n} of {total}`) at Gate A, slice block, Stage 5 `✅`, and run report. **Waiting on you:** open `spec/open.md` titles; next stop = Gate A, Gate B + trigger, or `none`.
+Fill from **Queue** and **Position**: Headline = `Evolve`, slice, **Position**, `{met}/{total}` over all **Queue** lines, `left:` open steps of `🚧` slice + open slices. `{Items}` = **Slices** (all **Queue** lines in order; `🚧` includes `Step {n} of {total}`) at Gate A, slice block, Stage 5 `✅`, and run report. **Waiting on you:** open `evolve/open.md` titles; next stop = Gate A, Gate B + trigger, or `none`.
 
 ## Completion
 

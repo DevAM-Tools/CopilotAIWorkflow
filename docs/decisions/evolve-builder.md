@@ -18,7 +18,7 @@ What the tools offer (checked against their docs when this was decided):
 - The `/evolve` session is the **Lead** and runs on the strongest model. It does intake, the Spec delta, the gates, the test cards, the plan, the step checks, Prove as a user, and Heal; the Closing Review runs in a fresh-context subagent where the tool allows ([evolve-throughput](evolve-throughput.md)).
 - For size M and L, a **Builder** subagent on a cheaper model writes the test code from the cards, the production code from `How`, the code tests from the written code, the docs from `Docs`, and runs `Verify`, one handoff at a time.
 - Handoffs stay small (~5 production files, ~600 production lines); one Builder serves the slice when the tool can continue it; the brief names the reads, the commands, a self-check, and the stop rule; the report counts builds and test runs ([evolve-throughput](evolve-throughput.md)).
-- The person names the Builder model in the `/evolve` request, or the first Spec delta asks once. Gate A writes it to `spec/state.md` as `Builder:`.
+- The person names the Builder model in the `/evolve` request, or the first Spec delta asks once. Gate A writes it to `evolve/state.md` as `Builder:` ([public-repo-hygiene](public-repo-hygiene.md)).
 - The Lead never trusts the Builder's report: it checks the diff against the brief, reads each new test against its card, checks that each changed member has its code tests, checks that each file of the step's `Docs` field is in the diff and named by the Sync check line, runs `Verify` itself, and notes a model other than the chosen one.
 - Without a subagent on another model, the Lead builds alone, as before.
 

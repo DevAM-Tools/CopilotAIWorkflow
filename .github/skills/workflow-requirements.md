@@ -125,7 +125,7 @@ Assumption: "Which date format?" → operator locale; log what changes if wrong.
 Never ask:  "Should the store be an interface?" → /plan decides.
 ```
 
-Use Section 4.16 form with `**Source:** Requirements` (under `/evolve`, write cards to `spec/open.md`). Leave zero open forks in the list.
+Use Section 4.16 form with `**Source:** Requirements` (under `/evolve`, write cards to `evolve/open.md`). Leave zero open forks in the list.
 
 ### Stage 6 — Write
 

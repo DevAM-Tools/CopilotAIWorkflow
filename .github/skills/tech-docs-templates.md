@@ -130,7 +130,7 @@ Problem-world facts true even if rewritten.
 
 ## docs/decisions/{slug}.md
 
-One decision per file (ADR); no dates in body (git tracks them); superseded records stay and link successor.
+One decision per file (ADR); no dates in body (git tracks them); superseded records stay and link successor. State rationale and outcome directly (forbidden citations: `tech-docs.md` § Doc set).
 
 ```markdown
 # Decision — {decision in a few words}
@@ -158,6 +158,37 @@ One decision per file (ADR); no dates in body (git tracks them); superseded reco
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 ```
+
+## .gitignore
+
+Canonical ignore contract for repositories using the workflow kit. Keep durable product truth tracked (`README.md`, `docs/`, `spec/index.md`, `spec/requirements/`, `spec/tests/`) and local workflow state ignored.
+
+```gitignore
+# Always ignore — ephemeral workflow artifacts (durable outcomes move to docs/ and spec/)
+/plans/
+/reviews/
+/councils/
+/illustrations/
+/docs-repair/
+/evolve/
+commit_message.md
+
+# Optional — local-only entries for public clean-room repos not exposing AI/ReqTrace tooling
+# /.agents/
+# /.claude/
+# /.cursor/
+# /.github/copilot-instructions.md
+# /.github/prompts/
+# /.github/skills/
+# /AGENTS.md
+# /CLAUDE.md
+# /custom_instructions.md
+# /.config/
+# /spec/trace.lock
+# /spec/trace.ignore
+```
+
+When porting with `/port-dotnet-rust`, also ignore `/port/` if port books stay local (or remove before public release).
 
 ## Diagrams
 

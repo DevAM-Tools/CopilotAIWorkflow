@@ -9,7 +9,7 @@ Write every plan as a handoff to a **weaker executing agent**: locked `How`, Bef
 | Mode | When | Approval | Open points |
 |------|------|----------|-------------|
 | Interactive | `/plan` | User approves plan | Grill Me in chat |
-| Autonomous | Inside `/evolve` | Covered by Gate A; start implementing | Decision class → `spec/open.md`; independent steps continue |
+| Autonomous | Inside `/evolve` | Covered by Gate A; start implementing | Decision class → `evolve/open.md`; independent steps continue |
 
 ## Stages
 
@@ -126,6 +126,6 @@ Present only when both walks pass. Chat: plan path only. Interactive: wait for e
 
 On Interactive approval, before `/implement` starts:
 1. Set linked `proposed` requirements and cards to `active`.
-2. Run `reqtrace accept --allow-gap "tests follow in /implement of plans/plans_<slug>.md"` per `tech-reqtrace.md` § Accept.
+2. Run `reqtrace accept --allow-gap "tests follow in /implement for <slug>"` per `tech-reqtrace.md` § Accept.
 
 Questions or change requests are not approval (`tech-reqtrace.md` § Accept): patch, re-run Stage 7, wait again.

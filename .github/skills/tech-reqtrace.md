@@ -30,7 +30,7 @@ Once per repo (each step produces the trace after `→`):
 5. `dotnet tool install ReqTrace --version <approved>` → manifest lists `reqtrace`.
 6. `reqtrace check` → exit `0`/`1` + `No accepted state yet. Run accept to record the starting point.`
 7. At next approval run first `reqtrace accept` → `spec/trace.lock` created (`This is the starting point`; existing gaps stay open gaps).
-8. Add to run report **Needs you:** *"Commit `.config/dotnet-tools.json`, `spec/trace.lock`, and `spec/trace.ignore` (when present) with the change."*
+8. Add to run report **Needs you:** *"Commit `.config/dotnet-tools.json`, `spec/trace.lock`, and `spec/trace.ignore` (when present) with the change — or keep them git-ignored in a public clean-room repo (`tech-docs-templates.md` § `.gitignore`)."*
 
 For a local `.nupkg` not yet on nuget.org, ask for its folder and add `--add-source <folder>` (in this repo: `artifacts/release`) to step 5; note in the run report that future `dotnet tool restore` needs it too.
 

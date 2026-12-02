@@ -1,6 +1,6 @@
 ---
 name: evolve
-description: Continuous requirements-driven loop (Gates A/E/B, per-step mini review, state in spec/state.md). Use on /evolve or dictated build requests.
+description: Continuous requirements-driven loop (Gates A/E/B, per-step mini review, state in evolve/state.md). Use on /evolve or dictated build requests.
 argument-hint: Dictate what the software must do, "resume", or "all" (build every slice in one run)
 agent: agent
 ---
