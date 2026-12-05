@@ -10,6 +10,8 @@ namespace ReqTrace;
 /// <param name="IgnoredPaths">Number of ignored paths.</param>
 /// <param name="EvidenceChecked">Whether a result file was compared.</param>
 /// <param name="HasAcceptedState">Whether an accepted state exists.</param>
+/// <param name="IsScoped">Whether check ran with <c>--only</c>.</param>
+/// <param name="OutsideErrors">Count of error findings outside the active scope.</param>
 internal sealed record CheckResult(
     IReadOnlyList<Finding> Findings,
     int Requirements,
@@ -17,7 +19,9 @@ internal sealed record CheckResult(
     int Markers,
     int IgnoredPaths,
     bool EvidenceChecked,
-    bool HasAcceptedState);
+    bool HasAcceptedState,
+    bool IsScoped = false,
+    int OutsideErrors = 0);
 
 /// <summary>Prints check results for an agent or a person.</summary>
 /// <remarks>Sync: docs/agents.md § JSON output.</remarks>
@@ -62,6 +66,14 @@ internal static class FindingWriter
             output.WriteLine("No accepted state yet. Run accept to record the starting point.");
         }
 
+        if (result.IsScoped)
+        {
+            string outsideSuffix = result.OutsideErrors == 1
+                ? string.Empty
+                : "s";
+            output.WriteLine(Invariant($"Outside scope: {result.OutsideErrors} error{outsideSuffix}"));
+        }
+
         string errorSuffix = errors == 1
             ? string.Empty
             : "s";
@@ -83,6 +95,11 @@ internal static class FindingWriter
             json.WriteNumber("schemaVersion", _SchemaVersion);
             json.WriteBoolean("evidenceChecked", result.EvidenceChecked);
             json.WriteBoolean("hasAcceptedState", result.HasAcceptedState);
+            if (result.IsScoped)
+            {
+                json.WriteBoolean("isScoped", true);
+                json.WriteNumber("outsideErrors", result.OutsideErrors);
+            }
             json.WriteStartObject("counts");
             json.WriteNumber("requirements", result.Requirements);
             json.WriteNumber("testCards", result.Cards);

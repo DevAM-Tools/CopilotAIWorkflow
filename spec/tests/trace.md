@@ -257,3 +257,115 @@
 - **Layer:** integration
 - **Content:** One repository, one accepted state. Each sabotage is applied alone and must end with exit 1 naming the entry: malformed ID, deleted requirement, deleted marked test, misspelled marker, Met ticked with a failing test, requirement reworded without confirming, every entry reformatted, duplicate ID pasted. The sabotages the tool cannot catch (marker on the wrong test; test that asserts nothing) are listed as passing, so the limit stays visible.
 - **State:** active · **Status:** ✅
+
+### TEST-TRACE-SCOPED-ACCEPT
+
+- **Proves:** REQ-TRACE-SCOPED-ACCEPT
+- **Class:** happy
+- **Layer:** unit
+- **Content:** Two accepted requirements are reworded and a third requirement is drafted. `accept --only REQ-A-ONE --allow-gap "the export page is not built yet"` updates A's lock line, leaves B's lock line byte-for-byte unchanged, and writes no lock line or gap reason for the third draft. `--help` lists `--only`, `--planned`, and `due`.
+- **State:** active · **Status:** ✅
+
+### TEST-TRACE-SCOPE-AREA
+
+- **Proves:** REQ-TRACE-SCOPE-AREA
+- **Class:** boundary
+- **Layer:** unit
+- **Content:** A repository holds `REQ-EXPORT-CSV`, `TEST-EXPORT-CSV`, `REQ-EXPORTS-LIST`, and `REQ-IMPORT-CSV`. `accept --only EXPORT` records only `REQ-EXPORT-CSV` and `TEST-EXPORT-CSV`, leaving `REQ-EXPORTS-LIST` and `REQ-IMPORT-CSV` unaccepted.
+- **State:** active · **Status:** ✅
+
+### TEST-TRACE-SCOPE-FILE
+
+- **Proves:** REQ-TRACE-SCOPE-FILE
+- **Class:** boundary
+- **Layer:** unit
+- **Content:** An ID file with blank lines, `#` comments, IDs, and an area token works with `--only @ids.txt` across `accept`, `due`, `check`, and `report`. A missing file, an empty/comment-only file, and a directory path each exit 2.
+- **State:** active · **Status:** ✅
+
+### TEST-TRACE-SCOPE-ERRORS
+
+- **Proves:** REQ-TRACE-SCOPE-ERRORS
+- **Class:** error
+- **Layer:** unit
+- **Content:** A stray unreadable line in `spec/requirements/import.md` does not block `accept --only EXPORT`. The same stray line in `spec/requirements/export.md`, a bad `spec/trace.ignore` line, or an unconfirmed card proving a reworded `REQ-EXPORT-CSV` refuses with exit 1.
+- **State:** active · **Status:** ✅
+
+### TEST-TRACE-SCOPE-STALE-PROOF
+
+- **Proves:** REQ-TRACE-SCOPE-STALE-PROOF
+- **Class:** trust-boundary
+- **Layer:** unit
+- **Content:** `REQ-B-ONE` is reworded outside scope and a new card `TEST-A-TWO` proves `REQ-B-ONE`. `accept --only TEST-A-TWO` exits 1 citing rule `C4`, `TEST-A-TWO`, and `REQ-B-ONE`, leaving `spec/trace.lock` byte-for-byte unchanged.
+- **State:** active · **Status:** ✅
+
+### TEST-TRACE-SCOPE-LEFT-OUT
+
+- **Proves:** REQ-TRACE-SCOPE-LEFT-OUT
+- **Class:** collection
+- **Layer:** unit
+- **Content:** While accepting `REQ-A-ONE`, the repository holds a reworded `REQ-B-ONE`, a new `REQ-B-TWO`, a card `TEST-C-ONE` whose marker count changed, and an outside error. `accept --only REQ-A-ONE` exits 0 and prints the recorded count, each left-out entry with its kind of change, and the outside error count.
+- **State:** active · **Status:** ✅
+
+### TEST-TRACE-SCOPE-UNKNOWN
+
+- **Proves:** REQ-TRACE-SCOPE-UNKNOWN
+- **Class:** error
+- **Layer:** unit
+- **Content:** `accept --only REQ-EXPORT-CSV --only REQ-EXPORT-CVS` and `accept --only EXPROT` exit 2, suggest the closest known ID or area, and leave `spec/trace.lock` unchanged.
+- **State:** active · **Status:** ✅
+
+### TEST-TRACE-SCOPE-START
+
+- **Proves:** REQ-TRACE-SCOPE-START
+- **Class:** error
+- **Layer:** unit
+- **Content:** Running `accept --only EXPORT` in a repository without `spec/trace.lock` exits 2 naming unscoped `accept` and creates no `spec/trace.lock`.
+- **State:** active · **Status:** ✅
+
+### TEST-TRACE-CLOSED-GAP
+
+- **Proves:** REQ-TRACE-CLOSED-GAP
+- **Class:** collection
+- **Layer:** unit
+- **Content:** One requirement and two cards are accepted with `--allow-gap`. After adding a card and marked test for the requirement and one card (leaving the second card open), `report` lists only the still-open card under `Accepted gaps`, and `accept` drops the gap reasons of the two closed entries to `-` while keeping the open card's reason.
+- **State:** active · **Status:** ✅
+
+### TEST-TRACE-PROOF-STATES
+
+- **Proves:** REQ-TRACE-PROOF-STATES
+- **Class:** happy
+- **Layer:** unit
+- **Content:** `charts` is accepted with `--planned` (no card/test) and `profiles` is `due` without a test. `check` exits 1 reporting only the missing `profiles` test while counting `charts` as an open gap. A legacy v1 8-column `spec/trace.lock` with pre-existing gaps passes `check`, and upgrading via `accept --only` preserves untouched v1 gaps as open gaps without surprise errors.
+- **State:** active · **Status:** ✅
+
+### TEST-TRACE-MARK-DUE
+
+- **Proves:** REQ-TRACE-MARK-DUE
+- **Class:** happy
+- **Layer:** unit
+- **Content:** `charts` and `profiles` are both `planned`. `reqtrace due --only PROFILES` moves `profiles` to `due` while `charts` stays `planned` byte-for-byte; `check` now fails on `profiles` only. `due` without `--only`, without a lock, or on an unaccepted entry fails without modifying the lock.
+- **State:** active · **Status:** ✅
+
+### TEST-TRACE-SCOPED-CHECK
+
+- **Proves:** REQ-TRACE-SCOPED-CHECK
+- **Class:** boundary
+- **Layer:** unit
+- **Content:** With a missing test error in `PROFILES` and a clean `CHARTS`, `check --only CHARTS` exits 0 and prints `Outside scope: 1 error`, while `check --only PROFILES` exits 1 reporting the `PROFILES` error.
+- **State:** active · **Status:** ✅
+
+### TEST-TRACE-SCOPED-REPORT
+
+- **Proves:** REQ-TRACE-SCOPED-REPORT
+- **Class:** collection
+- **Layer:** unit
+- **Content:** `report --only PROFILES` prints per-scope accepted (`planned` and `due`), new, changed, unconfirmed, `Met`, `errors` (with an `Errors:` section), and open gaps with reasons, excluding unrelated `CHARTS` entries.
+- **State:** active · **Status:** ✅
+
+### TEST-TRACE-STATUS
+
+- **Proves:** REQ-TRACE-STATUS
+- **Class:** collection
+- **Layer:** unit
+- **Content:** Multi-area spec holding a completed `due` area, a `planned` area, and an in-progress area with `proposed`, unaccepted `active`, `Met ⬜`, `Met ❌`, unmarked card, and `C3` unconfirmed card. `status`, `status --open`, `status --only PROFILES`, and `status --open --json` all exit 0 and return matching totals, filtered area rows, and categorized open IDs.
+- **State:** active · **Status:** ✅

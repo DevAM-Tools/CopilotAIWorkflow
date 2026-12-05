@@ -9,7 +9,7 @@ Write every plan as a handoff to a **weaker executing agent**: locked `How`, Bef
 | Mode | When | Approval | Open points |
 |------|------|----------|-------------|
 | Interactive | `/plan` | User approves plan | Grill Me in chat |
-| Autonomous | Inside `/evolve` | Covered by Gate A; start implementing | Decision class → `evolve/open.md`; independent steps continue |
+| Autonomous | Inside `/evolve` | Covered by Spec Gate; start implementing | Decision class → `evolve/open.md`; independent steps continue |
 
 ## Stages
 
@@ -87,7 +87,7 @@ Read `workflow-plan-templates.md` now.
 
 - Path: user path, else `plans/plans_<slug>.md` (English; slug: lowercase, punctuation/whitespace → `-`, collapse/trim, fallback `task`).
 - Write new/changed test cards to `spec/tests/<area>.md` first (`tech-spec.md` § Test card): cover every applicable `tech-test.md` class (happy, error, boundary, collection 0/1/2, absence, concurrency, trust-boundary) and Stage 3 edge/constellation/contradiction, or add `Out` with reason. State setup, action, and observable in **Content**. Write non-Contained cards only with approved **Host** answer (name effect + opt-in in **Content**; Autonomous without answer → Contained card + decision card).
-- Mark new cards `proposed` (Interactive) or `active` (Autonomous). Before editing/retiring a card, run `reqtrace show <TEST-ID>` and plan a step for every listed test.
+- Mark new cards `proposed` (Interactive) or `active` (Autonomous; under `/evolve`, append every added card ID to `evolve/<packet>/ids.txt`). Before editing/retiring a card, run `reqtrace show <TEST-ID>` and plan a step for every listed test.
 - Run `reqtrace check` (L4/L6 for unbuilt plan entries are expected; fix all other Errors).
 - Write every section of `workflow-plan-templates.md` § Plan Structure in order from templates, using clickable relative links (Section 4.6). Do not present yet — run Stage 7.
 
@@ -126,6 +126,6 @@ Present only when both walks pass. Chat: plan path only. Interactive: wait for e
 
 On Interactive approval, before `/implement` starts:
 1. Set linked `proposed` requirements and cards to `active`.
-2. Run `reqtrace accept --allow-gap "tests follow in /implement for <slug>"` per `tech-reqtrace.md` § Accept.
+2. Run `reqtrace accept --only <IDs> --allow-gap "<product fact>"` (or `--planned` when build is deferred; never cite plan/slice names) per `tech-reqtrace.md` § Accept.
 
 Questions or change requests are not approval (`tech-reqtrace.md` § Accept): patch, re-run Stage 7, wait again.

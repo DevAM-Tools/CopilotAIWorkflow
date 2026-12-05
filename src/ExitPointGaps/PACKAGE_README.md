@@ -1,5 +1,9 @@
 # ExitPointGaps
 
+[![NuGet Version](https://img.shields.io/nuget/v/ExitPointGaps)](https://www.nuget.org/packages/ExitPointGaps/)
+[![NuGet Downloads](https://img.shields.io/nuget/dt/ExitPointGaps)](https://www.nuget.org/packages/ExitPointGaps/)
+[![MIT licensed](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/DevAM/CopilotAIWorkflow/blob/main/LICENSE)
+
 Local dotnet tool that lists exit-point gaps (`exitGaps[]`): exit points of your C# methods that no test reached, from Cobertura coverage and Roslyn exit-point collection. Analysis is part of the tool; there is no library package.
 
 ```bash

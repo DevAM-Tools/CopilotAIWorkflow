@@ -1,5 +1,9 @@
 # CSharpStyleChecker
 
+[![NuGet Version](https://img.shields.io/nuget/v/CSharpStyleChecker)](https://www.nuget.org/packages/CSharpStyleChecker/)
+[![NuGet Downloads](https://img.shields.io/nuget/dt/CSharpStyleChecker)](https://www.nuget.org/packages/CSharpStyleChecker/)
+[![MIT licensed](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/DevAM/CopilotAIWorkflow/blob/main/LICENSE)
+
 Roslyn analyzer and `CSC001` line-length formatter that enforce the C# style of [CopilotAIWorkflow](https://github.com/DevAM/CopilotAIWorkflow) as **compiler errors** (CSC001–CSC009). Add it as a development dependency:
 
 ```xml

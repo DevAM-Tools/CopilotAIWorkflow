@@ -1,5 +1,9 @@
 # InvariantStringHelper
 
+[![NuGet Version](https://img.shields.io/nuget/v/InvariantStringHelper)](https://www.nuget.org/packages/InvariantStringHelper/)
+[![NuGet Downloads](https://img.shields.io/nuget/dt/InvariantStringHelper)](https://www.nuget.org/packages/InvariantStringHelper/)
+[![MIT licensed](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/DevAM/CopilotAIWorkflow/blob/main/LICENSE)
+
 Invariant-culture string interpolation for .NET 6 and later that allocates only the result string.
 
 ```xml

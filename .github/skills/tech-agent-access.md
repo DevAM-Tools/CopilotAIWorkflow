@@ -4,7 +4,7 @@ Load when planning or changing an application's public surface: UI features, CLI
 
 ## Decide once per product
 
-- Give every application an agent surface unless waived with a reason (`REQ-AGENT-NONE`, proposed in `/requirements`, confirmed at Gate A); record the surface or waiver in a decision record.
+- Give every application an agent surface unless waived with a reason (`REQ-AGENT-NONE`, proposed in `/requirements`, confirmed at Spec Gate); record the surface or waiver in a decision record.
 - Keep all domain operations in a UI-independent application layer (no business rules in pages, components, or handlers).
 - Build one surface first; add another only when a requirement needs it.
 

@@ -1,6 +1,6 @@
 # Living Spec and Domain Knowledge
 
-Load on `/requirements`, `/plan`, `/implement`, `/review`, `/evolve`, `/dream`, and when `spec/**` or `docs/domain/**` is in scope. Defines format for the git-tracked spec (authoring: `workflow-requirements.md`; repair: `workflow-dream.md`).
+Load on `/requirements`, `/plan`, `/implement`, `/review`, `/evolve`, and when `spec/**` or `docs/domain/**` is in scope. Defines format for the git-tracked spec (authoring: `workflow-requirements.md`; verification: `tech-reqtrace.md` and `workflow-review.md` § Trace).
 
 ## Layout
 
@@ -13,7 +13,7 @@ docs/domain/<topic>.md         One topic
 docs/domain/inbox.md           Unsorted captured facts
 ```
 
-- Keep `spec/` pure product truth (plus `spec/trace.lock` and `spec/trace.ignore` when tracked). Ephemeral `/evolve` state (`evolve/state.md`, `evolve/open.md`) stays git-ignored outside `spec/` (forbidden citations: `tech-docs.md` § Doc set).
+- Keep `spec/` pure product truth (plus `spec/trace.lock` and `spec/trace.ignore` when tracked). Ephemeral `/evolve` state (`evolve/state.md`, `evolve/open.md`, `evolve/inbox/`, `evolve/handoffs/`, `evolve/<packet>/`) stays git-ignored outside `spec/` (forbidden citations: `tech-docs.md` § Doc set).
 
 - Use lowercase `<area>` (`REQ-EXPORT-…` → `spec/requirements/export.md`). Split files over ~300 lines into `<area>-<topic>.md` (keep IDs; update index).
 - Create files with their first entry (no empty shells). Requirement files may hold intro prose, `## User stories`, and `## Retired`.
@@ -54,11 +54,12 @@ Reject: REQ1 · REQ-1 · REQ-0042 · REQ-EXPORT-1 · REQ-SHALL-NOT-REMOTE · TES
 
 | Field | Closed values |
 |-------|---------------|
-| State | `proposed` (until Gate A / delta / plan approval) · `active` · `retired` |
+| State | `proposed` (until Spec Gate / delta / plan approval) · `active` · `retired` |
 | Met | `⬜` unproven · `✅` Done-when ran and held · `❌` ran and failed |
 | Proof | `test` · `demo — {reason}` · `review — {reason}` · `waived — {reason}` |
 
 - Default `Proof` to `test`; for Visible/Global/Heavy tests take `Proof` from the **Host** answer (`tech-test.md` § Host safety).
+- Write zero dates, times, person names, or decision history in requirement text, `Done when`, or `Why` (`tech-docs.md` § No history; ReqTrace fingerprints the sentence and `Done when`, so stripping a date later forces `confirm` on every card).
 - Put 1–3 entry symbols in `Built in` at step close (never call sites). Keep retired text under `## Retired`:
 ```markdown
 - **REQ-EXPORT-CSV-ONLY** — The system shall export CSV only.
@@ -88,7 +89,7 @@ Durable test content lives here, not in plans:
 | Status | `⬜` no test yet · `✅` Content exists as a falsifiable test |
 
 - Require `Proves` (`none — {reason}` for rule-only guards), `Content`, `State`; omit `Class`/`Layer`/`Out` when adding nothing. Never let tags/names replace `Content`.
-- Code tests need no card or marker (`tech-test.md` § Two layers). ❗ Change a card test only through its card (Section 4.5).
+- Code tests need no card or marker (`tech-test.md` § Two layers). ❗ Change a card test only through its card (Section 4.5). Keep card `Content` free of dates, person names, and decision history (`tech-docs.md` § No history).
 
 ## Trace
 
@@ -104,7 +105,7 @@ Rust:   // card: TEST-EXPORT-NO-DUPLICATE
 
 ❗ Run `reqtrace check` per `tech-reqtrace.md` § When to run what and fix every Error before ✅. Read `tech-reqtrace.md` now (`reqtrace syntax <kind>` prints valid forms; fallback: § Without the tool).
 
-`reqtrace` checks I1, I2, I4, I5, I11, marker half of I6, and I7 (with `--results` on .NET). Check the rest by search in `/dream` and `/review` **Trace**; never write a script.
+`reqtrace` checks I1, I2, I4, I5, I11, marker half of I6, and I7 (with `--results` on .NET). Check the rest by search in `/review` **Trace**; never write a script.
 
 | Check | Holds when |
 |-------|------------|
@@ -124,12 +125,12 @@ Rust:   // card: TEST-EXPORT-NO-DUPLICATE
 
 Applies to `spec/**`, `docs/domain/**`, `docs/architecture.md`, `docs/concepts.md`:
 1. ❗ Read index/headings, grep terms, read target section in full before writing; update the existing entry instead of duplicating (add only if absent).
-2. Insert where the topic belongs (never append by default); edit only in-scope entries without reformatting others.
+2. Insert where the topic belongs (never append by default); edit only in-scope entries without reformatting others. Rewrite outdated facts in place — never append corrections ("corrects earlier answer"; `tech-docs.md` § No history).
 3. Never overwrite contradicting entries silently (Section 4.16).
 
 ## Domain knowledge
 
-Capture every domain fact in the run that hears it (also in passing, from errors, or third-party specs): edit known topic page per § Editing shared knowledge, else append one line to `inbox.md`. Keep pages < ~200 lines (`/dream` splits); never add plans, code details, or history.
+Capture every domain fact in the run that hears it (also in passing, from errors, or third-party specs): edit known topic page per § Editing shared knowledge, else append one line to `inbox.md`. Keep pages < ~200 lines (split when growing); never add plans, code details, dates, or decision history (`tech-docs.md` § No history). `**Source:**` names who (by role) or what, never when.
 
 ```markdown
 # docs/domain/index.md

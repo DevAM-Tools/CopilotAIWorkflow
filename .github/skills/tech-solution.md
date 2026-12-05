@@ -74,7 +74,7 @@ Put one `VersionPrefix` in `Directory.Build.props` for lockstep packages, or per
 - Never set `GeneratePackageOnBuild` (builds overwrite released `.nupkg`; tools fail `MSB3030` before publish) and never pass `-o` (unchecked second copy).
 - Empty `$(OutDir)` on `BeforeBuild` (never `BeforeTargets="Build"`, which runs after compile!) when `_IsPacking=true` (keep `obj/`; `dotnet clean` misses stale files), and empty `$(PublishDir)` before tool publish (SDK globs it).
 - Fail Debug pack, `--no-build`, and non-CLI pack (`_IsPacking != true`), and delete any prior `.nupkg` for the same version before packing.
-- Inspect `.nupkg` zip contents before pushing (nuget.org versions are immutable). For local restore tests from `artifacts/release/`, pass both `RestoreAdditionalProjectSources` and a private `RestorePackagesPath` so `~/.nuget/packages` cannot serve stale builds.
+- Inspect `.nupkg` zip contents before pushing (nuget.org versions are immutable; publishing gate: Section 4.11). For local restore tests from `artifacts/release/`, pass both `RestoreAdditionalProjectSources` and a private `RestorePackagesPath` so `~/.nuget/packages` cannot serve stale builds.
 
 ```xml
 <!-- Directory.Build.targets -->

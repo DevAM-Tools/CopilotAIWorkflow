@@ -27,7 +27,7 @@ Mirrors: the **May depend on** column above.
 
 [`copilot-instructions.md`](../.github/copilot-instructions.md) is always loaded: quality contract, the Tech Load Protocol (§3), and the workflow router (§6). `workflow-*.md` skills hold stages; `*-templates.md` companions load at the writing stage; `tech-*.md` skills hold technology rules and load on a scope trigger. Authoring rules: [`tech-instructions.md`](../.github/skills/tech-instructions.md).
 
-[`workflow-evolve.md`](../.github/skills/workflow-evolve.md) composes the other workflows into a requirements-driven loop with three human gates. Its session is the Lead; where the tool allows, a Builder subagent on a cheaper model builds plan steps ([decision record](decisions/evolve-builder.md)), and a fresh-context subagent runs the Closing Review ([decision record](decisions/evolve-throughput.md)). [`tech-spec.md`](../.github/skills/tech-spec.md) defines the `spec/` format that a product using the kit keeps; this repository's [`spec/`](../spec/index.md) covers ReqTrace and a pilot on ExitPointGaps. Ephemeral `/evolve` state (`evolve/state.md`, `evolve/open.md`) stays git-ignored outside `spec/` ([decision record](decisions/public-repo-hygiene.md)). Why this shape: [decision record](decisions/requirements-driven-loop.md).
+[`workflow-evolve.md`](../.github/skills/workflow-evolve.md) (with companion templates [`workflow-evolve-templates.md`](../.github/skills/workflow-evolve-templates.md)) composes the other workflows into a multi-packet, requirements-driven loop with speaking gates (**Spec Gate**, **Decision Gate**, **Release Gate**, **Commit Stop**), safety stops, and read-only cross-repo dependencies ([decision record](decisions/evolve-packets-and-gates.md)). Its session is the Lead; where the tool allows, a Builder subagent on a cheaper model builds plan steps ([decision record](decisions/evolve-builder.md)), and a fresh-context subagent runs the Closing Review ([decision record](decisions/evolve-throughput.md)). [`tech-spec.md`](../.github/skills/tech-spec.md) defines the `spec/` format that a product using the kit keeps; this repository's [`spec/`](../spec/index.md) covers ReqTrace and a pilot on ExitPointGaps. Ephemeral `/evolve` state (`evolve/state.md`, `evolve/open.md`, `evolve/inbox.md`, `evolve/<packet>/`) stays git-ignored outside `spec/` ([decision record](decisions/public-repo-hygiene.md)), and written files plus commit messages carry no dates, non-public names, or decision history ([decision record](decisions/no-time-or-decision-history.md)). Why this shape: [decision record](decisions/requirements-driven-loop.md).
 
 **Invariants:**
 - One home per rule. A rule stated in two files is a defect; the other file points to the home.
@@ -40,7 +40,8 @@ Mirrors: the **May depend on** column above.
 
 Claude Code, Cursor, and GitHub Copilot in VS Code share the per-skill pointers in [`.claude/skills/`](../.claude/skills/).
 Their other entry points are [`CLAUDE.md`](../CLAUDE.md), [`.cursor/`](../.cursor/), and
-[`.github/prompts/`](../.github/prompts/).
+[`.github/copilot-instructions.md`](../.github/copilot-instructions.md) (GitHub Copilot reads Agent Skills directly
+from `.claude/skills/`, replacing the deprecated `.github/prompts/` format).
 
 Codex starts with [`AGENTS.md`](../AGENTS.md). Its [`$repo-workflow` skill](../.agents/skills/repo-workflow/SKILL.md)
 routes every request through the central tables. A single entry keeps the shared per-skill names from appearing twice in
@@ -105,15 +106,15 @@ A dotnet tool. `run` builds and tests with coverage and lists exit points no tes
 
 ## ReqTrace
 
-A command-line tool that reads `spec/`, test markers, and test result files, and compares them with the state a person accepted. `Program.Main` → `TraceApp` → `TraceChecker`, which runs the layers in order: `SnapshotReader` (`SpecReader`, `MarkerScanner`) → `LinkChecker` → `ChangeChecker` → `EvidenceChecker`. `FindingWriter` and `ReportWriter` print. `SyntaxWriter` prints the forms of `SpecForm`; `syntax` runs before the repository search, so it needs no `spec/`. How agents call it: [`docs/agents.md`](agents.md). Why it exists: [decision record](decisions/spec-trace.md). Tests: [`src/ReqTrace.Tests/`](../src/ReqTrace.Tests/).
+A command-line tool that reads `spec/`, test markers, and test result files, and compares them with the state a person accepted. `Program.Main` → `TraceApp` → `TraceChecker`, which runs the layers in order: `SnapshotReader` (`SpecReader`, `MarkerScanner`) → `LinkChecker` → `ChangeChecker` → `EvidenceChecker`. `ScopeFilter` (`AcceptScope`) resolves `--only` ID, area, and `@<file>` scopes, enforces `C4`, and lists left-out entries. `FindingWriter`, `ReportWriter`, and `StatusWriter` print. `SyntaxWriter` prints the forms of `SpecForm`; `syntax` runs before the repository search, so it needs no `spec/`. How agents call it: [`docs/agents.md`](agents.md). Why it exists: [spec-trace](decisions/spec-trace.md), [scoped-accept-and-proof-states](decisions/scoped-accept-and-proof-states.md). Tests: [`src/ReqTrace.Tests/`](../src/ReqTrace.Tests/).
 
 **Invariants:**
 - An unreadable line is never skipped silently.
 - Every finding comes from the `Rules` table, so it has a location, message, and fix.
-- Only `accept` and `confirm` write, and only `spec/trace.lock`.
-- A gap in an unchanged entry never fails the run.
+- Only `accept`, `due`, and `confirm` write, and only `spec/trace.lock` (`v2`, reading legacy `v1` seamlessly).
+- A gap in a `planned` or unchanged accepted-gap entry never fails the run.
 - No regular expressions: start-up time counts on every agent call. One framework-dependent build runs on every platform.
 
 **Easy to miss:**
 - The spec format lives in [`tech-spec.md`](../.github/skills/tech-spec.md); in code its separators, value sets, and examples live in `SpecForm`, which `SpecReader` accepts, `syntax` prints, and form fixes quote. The compiler connects neither to `tech-spec.md`. Marker forms: `MarkerScanner` ↔ `SpecForm` ↔ `tech-spec.md` § Trace.
-- A rule → `Rules` · [`docs/agents.md`](agents.md) § Rules · [`tech-reqtrace.md`](../.github/skills/tech-reqtrace.md) § Findings. A command, option, or output line → `CliOptions`, `FindingWriter`, `ReportWriter`, `SyntaxWriter` · `docs/agents.md` § Commands · `tech-reqtrace.md`.
+- A rule → `Rules` · [`docs/agents.md`](agents.md) § Rules · [`tech-reqtrace.md`](../.github/skills/tech-reqtrace.md) § Findings. A command, option, or output line → `CliOptions`, `FindingWriter`, `ReportWriter`, `StatusWriter`, `SyntaxWriter` · `docs/agents.md` § Commands · `tech-reqtrace.md`.

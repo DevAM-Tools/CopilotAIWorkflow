@@ -1,6 +1,6 @@
 ---
 name: workflow-evolve
-description: Continuous requirements-driven loop (Gates A/E/B, per-step mini review, state in evolve/state.md). Use on /evolve or dictated build requests.
+description: Continuous requirements-driven loop (Spec/Decision/Release Gates, Commit Stop, packets in evolve/state.md). Use on /evolve, /evolve status, or dictated builds.
 ---
 
 Execute `/evolve` workflow.

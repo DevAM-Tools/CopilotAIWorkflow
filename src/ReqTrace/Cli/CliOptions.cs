@@ -14,8 +14,14 @@ internal enum TraceCommand
     /// <summary>Prints the report for a person.</summary>
     Report,
 
+    /// <summary>Prints requirement and implementation status by area and open items.</summary>
+    Status,
+
     /// <summary>Records the current state as accepted.</summary>
     Accept,
+
+    /// <summary>Moves accepted planned entries in scope to due.</summary>
+    Due,
 
     /// <summary>Confirms one test card after a requirement change.</summary>
     Confirm,
@@ -47,10 +53,13 @@ internal enum SyntaxKind
 /// <param name="Command">The command.</param>
 /// <param name="Id">The ID for show and confirm.</param>
 /// <param name="ResultsPath">Result file or folder; null when none was given.</param>
-/// <param name="Json">Whether check writes JSON.</param>
+/// <param name="Json">Whether check or status writes JSON.</param>
 /// <param name="AllowGapReason">Reason that lets accept record new gaps.</param>
 /// <param name="Note">What was checked, for confirm.</param>
 /// <param name="Syntax">The sections for syntax; <see cref="SyntaxKind.All"/> for every other command.</param>
+/// <param name="Only">Repeatable <c>--only</c> selectors (IDs, area tokens, or <c>@&lt;file&gt;</c>).</param>
+/// <param name="Planned">Whether <c>accept</c> records entries in <c>planned</c> proof state.</param>
+/// <param name="OpenOnly">Whether <c>status</c> focuses on open items and areas with remaining work.</param>
 /// <remarks>Sync: docs/agents.md § Commands.</remarks>
 internal sealed record CliOptions(
     TraceCommand Command,
@@ -59,7 +68,10 @@ internal sealed record CliOptions(
     bool Json,
     string? AllowGapReason,
     string? Note,
-    SyntaxKind Syntax)
+    SyntaxKind Syntax,
+    IReadOnlyList<string> Only,
+    bool Planned,
+    bool OpenOnly = false)
 {
     #region Exit codes and usage
 
@@ -74,18 +86,25 @@ internal sealed record CliOptions(
 
     /// <summary>Help text.</summary>
     public const string Usage = """
-        reqtrace [check] [--results <file-or-folder>] [--json]
+        reqtrace [check] [--only <ID-or-AREA|@<file>>]... [--results <file-or-folder>] [--json]
         reqtrace show <ID>
-        reqtrace report
-        reqtrace accept [--allow-gap "<reason>"]
+        reqtrace report [--only <ID-or-AREA|@<file>>]...
+        reqtrace status [--only <ID-or-AREA|@<file>>]... [--open] [--json]
+        reqtrace accept [--only <ID-or-AREA|@<file>>]... [--planned] [--allow-gap "<reason>"]
+        reqtrace due --only <ID-or-AREA|@<file>>...
         reqtrace confirm <TEST-ID> --note "<what was checked>"
         reqtrace syntax [requirement|card|marker|ignore]
 
         Examples:
           reqtrace check --results artifacts/trace-results
+          reqtrace check --only @evolve/profiles/ids.txt
           reqtrace show REQ-EXPORT-CREATE
-          reqtrace report
-          reqtrace accept --allow-gap "test follows in the next slice"
+          reqtrace report --only EXPORT
+          reqtrace status --open
+          reqtrace status --only EXPORT --json
+          reqtrace accept --only @evolve/charts/ids.txt --planned
+          reqtrace due --only @evolve/profiles/ids.txt
+          reqtrace accept --only EXPORT --allow-gap "the export page is not built yet"
           reqtrace confirm TEST-EXPORT-CREATE --note "still proves the new wording"
           reqtrace syntax card
 
@@ -146,19 +165,40 @@ internal sealed record CliOptions(
         string? allowGap = null;
         string? note = null;
         bool json = false;
+        bool planned = false;
+        bool openOnly = false;
+        List<string> only = [];
         for (; index < args.Length; index++)
         {
             string argument = args[index];
-            if (command == TraceCommand.Check && string.Equals(argument, "--json", StringComparison.Ordinal))
+            if (command is TraceCommand.Check or TraceCommand.Status
+                && string.Equals(argument, "--json", StringComparison.Ordinal))
             {
                 json = true;
+                continue;
+            }
+
+            if (command == TraceCommand.Status && string.Equals(argument, "--open", StringComparison.Ordinal))
+            {
+                openOnly = true;
+                continue;
+            }
+
+            if (command == TraceCommand.Accept && string.Equals(argument, "--planned", StringComparison.Ordinal))
+            {
+                planned = true;
                 continue;
             }
 
             string? name = command switch
             {
                 TraceCommand.Check when string.Equals(argument, "--results", StringComparison.Ordinal) => argument,
+                TraceCommand.Check when string.Equals(argument, "--only", StringComparison.Ordinal) => argument,
+                TraceCommand.Report when string.Equals(argument, "--only", StringComparison.Ordinal) => argument,
+                TraceCommand.Status when string.Equals(argument, "--only", StringComparison.Ordinal) => argument,
+                TraceCommand.Accept when string.Equals(argument, "--only", StringComparison.Ordinal) => argument,
                 TraceCommand.Accept when string.Equals(argument, "--allow-gap", StringComparison.Ordinal) => argument,
+                TraceCommand.Due when string.Equals(argument, "--only", StringComparison.Ordinal) => argument,
                 TraceCommand.Confirm when string.Equals(argument, "--note", StringComparison.Ordinal) => argument,
                 _ => null,
             };
@@ -175,9 +215,21 @@ internal sealed record CliOptions(
                 return false;
             }
 
-            results = string.Equals(name, "--results", StringComparison.Ordinal) ? args[index] : results;
-            allowGap = string.Equals(name, "--allow-gap", StringComparison.Ordinal) ? args[index] : allowGap;
-            note = string.Equals(name, "--note", StringComparison.Ordinal) ? args[index] : note;
+            if (string.Equals(name, "--only", StringComparison.Ordinal))
+            {
+                only.Add(args[index]);
+                continue;
+            }
+
+            results = string.Equals(name, "--results", StringComparison.Ordinal)
+                ? args[index]
+                : results;
+            allowGap = string.Equals(name, "--allow-gap", StringComparison.Ordinal)
+                ? args[index]
+                : allowGap;
+            note = string.Equals(name, "--note", StringComparison.Ordinal)
+                ? args[index]
+                : note;
         }
 
         if (command == TraceCommand.Confirm && note is null)
@@ -186,7 +238,13 @@ internal sealed record CliOptions(
             return false;
         }
 
-        options = new(command, id, results, json, allowGap, note, SyntaxKind.All);
+        if (command == TraceCommand.Due && only.Count == 0)
+        {
+            error = "due needs --only <ID-or-AREA|@<file>>.";
+            return false;
+        }
+
+        options = new(command, id, results, json, allowGap, note, SyntaxKind.All, only, planned, openOnly);
         return true;
     }
 
@@ -214,7 +272,7 @@ internal sealed record CliOptions(
             return false;
         }
 
-        options = new(TraceCommand.Syntax, null, null, false, null, null, kind);
+        options = new(TraceCommand.Syntax, null, null, false, null, null, kind, [], false);
         return true;
     }
 
@@ -247,7 +305,9 @@ internal sealed record CliOptions(
             "check" => (true, TraceCommand.Check),
             "show" => (true, TraceCommand.Show),
             "report" => (true, TraceCommand.Report),
+            "status" => (true, TraceCommand.Status),
             "accept" => (true, TraceCommand.Accept),
+            "due" => (true, TraceCommand.Due),
             "confirm" => (true, TraceCommand.Confirm),
             "syntax" => (true, TraceCommand.Syntax),
             _ => (false, TraceCommand.Check),

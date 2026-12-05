@@ -41,6 +41,7 @@ internal enum ProofKind
 /// <param name="ProofText">The Proof field as written, including any reason.</param>
 /// <param name="File">Repository-relative path.</param>
 /// <param name="Line">One-based line of the entry start.</param>
+/// <param name="IsFailed">Whether Done-when is ticked as failed (<c>❌</c>).</param>
 internal sealed record Requirement(
     string Id,
     string Text,
@@ -50,7 +51,8 @@ internal sealed record Requirement(
     ProofKind Proof,
     string ProofText,
     string File,
-    int Line);
+    int Line,
+    bool IsFailed = false);
 
 /// <summary>One test card as read from the spec.</summary>
 /// <param name="Id">The stable identifier.</param>
@@ -59,13 +61,15 @@ internal sealed record Requirement(
 /// <param name="State">Life-cycle state.</param>
 /// <param name="File">Repository-relative path.</param>
 /// <param name="Line">One-based line of the card heading.</param>
+/// <param name="IsDone">Whether Status is ticked as done (<c>✅</c>).</param>
 internal sealed record TestCard(
     string Id,
     IReadOnlyList<string> Proves,
     string Content,
     EntryState State,
     string File,
-    int Line);
+    int Line,
+    bool IsDone = false);
 
 /// <summary>One marker found on a test.</summary>
 /// <param name="CardId">The ID the marker names, exactly as written.</param>
@@ -173,6 +177,31 @@ internal static class SpecId
         }
 
         return tokens is >= 2 and <= 4;
+    }
+
+    /// <summary>Returns whether <paramref name="text"/> is a valid single area token.</summary>
+    /// <param name="text">The candidate area token.</param>
+    /// <returns><see langword="true"/> when uppercase letters/digits with at least one letter.</returns>
+    public static bool IsAreaToken(ReadOnlySpan<char> text)
+    {
+        return _IsToken(text);
+    }
+
+    /// <summary>Extracts the area token (first token after <c>REQ-</c> or <c>TEST-</c>) from an entry ID.</summary>
+    /// <param name="id">The entry ID.</param>
+    /// <returns>The area token, or an empty string if the ID has no prefix.</returns>
+    public static string AreaOf(string id)
+    {
+        int firstDash = id.IndexOf('-');
+        if (firstDash < 0 || firstDash + 1 >= id.Length)
+        {
+            return string.Empty;
+        }
+
+        int secondDash = id.IndexOf('-', firstDash + 1);
+        return secondDash < 0
+            ? id[(firstDash + 1)..]
+            : id[(firstDash + 1)..secondDash];
     }
 
     /// <summary>

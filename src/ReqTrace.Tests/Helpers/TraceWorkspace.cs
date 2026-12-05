@@ -27,19 +27,29 @@ public sealed class TraceWorkspace : IDisposable
     /// <param name="text">Obligation.</param>
     /// <param name="met">Met mark.</param>
     /// <param name="proof">Proof value.</param>
+    /// <param name="state">Lifecycle state.</param>
     /// <returns>The entry text.</returns>
-    public static string Requirement(string id, string text = "The system shall work.", string met = "⬜", string proof = "test")
+    public static string Requirement(
+        string id,
+        string text = "The system shall work.",
+        string met = "⬜",
+        string proof = "test",
+        string state = "active")
     {
-        return Invariant($"- **{id}** — {text}\n  - **Done when:** A person sees it.\n  - **State:** active · **Met:** {met}\n  - **Proof:** {proof}\n");
+        return Invariant(
+            $"- **{id}** — {text}\n  - **Done when:** A person sees it.\n  - **State:** {state} · **Met:** {met}\n"
+            + $"  - **Proof:** {proof}\n");
     }
 
     /// <summary>Returns a well-formed test card.</summary>
     /// <param name="id">Card ID.</param>
     /// <param name="proves">Requirement ID.</param>
+    /// <param name="status">Status mark.</param>
     /// <returns>The card text.</returns>
-    public static string Card(string id, string proves)
+    public static string Card(string id, string proves, string status = "⬜")
     {
-        return Invariant($"### {id}\n\n- **Proves:** {proves}\n- **Content:** A scenario.\n- **State:** active · **Status:** ⬜\n\n");
+        return Invariant(
+            $"### {id}\n\n- **Proves:** {proves}\n- **Content:** A scenario.\n- **State:** active · **Status:** {status}\n\n");
     }
 
     /// <summary>Returns a marked C# test.</summary>

@@ -23,7 +23,7 @@ document edits to the host.
 ## In scope
 
 Reading the spec strictly; checking links between requirements, test content, and tests; detecting what changed since
-the last accepted state; reading test evidence; telling agent and maintainer the result; wrapping overlong C# code
+the last accepted state; scoped accept, check, report, and planned/due proof states; reading test evidence; telling agent and maintainer the result; wrapping overlong C# code
 lines and safe single-line prose comments for `CSC001` inside the single `CSharpStyleChecker` package; documenting
 `CSC001` formatting in the workflow kit.
 

@@ -164,6 +164,7 @@ internal static class SpecReader
         // A retired entry keeps its text and needs only its state; the other fields apply while it is in force.
         EntryState state = _ReadState(draft, _RequirementState, file, findings, out ReadOnlySpan<char> remainder);
         bool isMet = false;
+        bool isFailed = false;
         ProofKind proof = ProofKind.Test;
         if (state != EntryState.Retired)
         {
@@ -172,13 +173,14 @@ internal static class SpecReader
                 findings.Add(Rules.Create(Rules.MissingField, Severity.Error, file, draft.Line, draft.Id, "Done when"));
             }
 
-            isMet = _ReadMet(draft, remainder, file, findings);
+            isMet = _ReadMet(draft, remainder, file, findings, out isFailed);
             proof = _ReadProof(draft, file, findings);
         }
 
         string doneWhen = SpecText.Collapse(draft.Get(_DoneWhen));
         string text = SpecText.Collapse(draft.Text);
-        requirements.Add(new(draft.Id, text, doneWhen, state, isMet, proof, draft.Get(_Proof), file, draft.Line));
+        requirements.Add(new(draft.Id, text, doneWhen, state, isMet, proof, draft.Get(_Proof), file, draft.Line,
+            isFailed));
     }
 
     /// <summary>Reads the Met mark from the part of the state line after the state.</summary>
@@ -186,10 +188,17 @@ internal static class SpecReader
     /// <param name="remainder">The rest of the state line.</param>
     /// <param name="file">Repository-relative path.</param>
     /// <param name="findings">Receives findings.</param>
+    /// <param name="isFailed">Receives whether the entry is ticked as failed (<c>❌</c>).</param>
     /// <returns>Whether the entry is ticked as met.</returns>
-    private static bool _ReadMet(_Draft draft, ReadOnlySpan<char> remainder, string file, List<Finding> findings)
+    private static bool _ReadMet(
+        _Draft draft,
+        ReadOnlySpan<char> remainder,
+        string file,
+        List<Finding> findings,
+        out bool isFailed)
     {
         const string Prefix = "**Met:** ";
+        isFailed = false;
         if (draft.Get(_RequirementState).Length == 0)
         {
             return false;
@@ -208,6 +217,7 @@ internal static class SpecReader
             return false;
         }
 
+        isFailed = mark.SequenceEqual(SpecForm.MarkFailed);
         return mark.SequenceEqual(SpecForm.MarkDone);
     }
 
@@ -374,6 +384,7 @@ internal static class SpecReader
         }
 
         EntryState state = _ReadState(draft, _CardState, file, findings, out ReadOnlySpan<char> remainder);
+        bool isDone = false;
         if (state != EntryState.Retired)
         {
             if (draft.Get(_Proves).Length == 0)
@@ -386,13 +397,13 @@ internal static class SpecReader
                 findings.Add(Rules.Create(Rules.MissingField, Severity.Error, file, draft.Line, draft.Id, "Content"));
             }
 
-            _CheckStatus(draft, remainder, file, findings);
+            isDone = _CheckStatus(draft, remainder, file, findings);
             _CheckClosedValue(draft, _Class, "Class", SpecForm.Classes, file, findings);
             _CheckClosedValue(draft, _Layer, "Layer", SpecForm.Layers, file, findings);
         }
 
         string content = SpecText.Collapse(draft.Get(_Content));
-        cards.Add(new(draft.Id, _ReadProves(draft.Get(_Proves)), content, state, file, draft.Line));
+        cards.Add(new(draft.Id, _ReadProves(draft.Get(_Proves)), content, state, file, draft.Line, isDone));
     }
 
     /// <summary>Checks the Status mark on the state line of a card.</summary>
@@ -400,25 +411,29 @@ internal static class SpecReader
     /// <param name="remainder">The rest of the state line.</param>
     /// <param name="file">Repository-relative path.</param>
     /// <param name="findings">Receives findings.</param>
-    private static void _CheckStatus(_Draft draft, ReadOnlySpan<char> remainder, string file, List<Finding> findings)
+    /// <returns>Whether the card is ticked as done (<c>✅</c>).</returns>
+    private static bool _CheckStatus(_Draft draft, ReadOnlySpan<char> remainder, string file, List<Finding> findings)
     {
         const string Prefix = "**Status:** ";
         if (draft.Get(_CardState).Length == 0)
         {
-            return;
+            return false;
         }
 
         if (!remainder.StartsWith(Prefix, StringComparison.Ordinal))
         {
             findings.Add(Rules.Create(Rules.MissingField, Severity.Error, file, draft.Line, draft.Id, "Status"));
-            return;
+            return false;
         }
 
         ReadOnlySpan<char> mark = remainder[Prefix.Length..].Trim();
         if (!SpecForm.IsIn(SpecForm.StatusMarks, mark))
         {
             findings.Add(Rules.Create(Rules.BadValue, Severity.Error, file, draft.Line, draft.Id, "Status"));
+            return false;
         }
+
+        return mark.SequenceEqual(SpecForm.MarkDone);
     }
 
     /// <summary>Checks an optional field against a closed set.</summary>

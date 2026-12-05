@@ -21,7 +21,7 @@ Each gate catches a distinct defect class. Never skip a gate because a later one
 
 ## Stage 1 — Prepare
 
-- Require an approved plan, accepted findings, or passed Gate A (Section 6); stop otherwise.
+- Require an approved plan, accepted findings, or passed Spec Gate (Section 6); stop otherwise.
 - ❗ Read the entire plan or finding file before the first edit. Never read only Step Overview and skip `How`. Read linked requirements, test cards, and linked docs in full. (Builder reads its brief instead: `workflow-evolve.md` § Builder.)
 - Run Tech Load Protocol (Section 3) and tiered doc reads (`tech-docs.md` § Reading tiers).
 - Resume at the first `⚠️`, else `🚧`, else `⬜`.
@@ -38,7 +38,7 @@ Execute every step, test step, and finding in topological order; skip none. Read
 6. **Verify:** [format and check edited C#](tech-csharp.md#line-length-and-formatting). Run `Verify` and scoped tests (`tech-test.md`) until green. On failure: Section 4.15 + `Debug` block.
 7. **UI:** if changing a product web UI, inspect running UI + console in integrated browser (Section 4.8, `tech-playwright.md`); else skip.
 8. **Align:** compare written code against `How`/`After` (or Fix); fix diffs or log Deviations (none silent). Tick `Acceptance` boxes only after running each check. Walk misuse/abuse vectors for new public APIs.
-9. **Requirements:** re-read linked entries. Run Done-when for each `⬜` entry this step can satisfy through the real boundary (browser, CLI process, HTTP, library call — a green unit suite alone is not proof). ❗ Tick `Met` and fill `Built in` only after observing it, never because `How` mentioned it or a test name exists. Run host-effect Done-whens only with approved **Host** answer; else leave `⬜` for **Needs you** / Gate B (`Proof: demo`). Run `reqtrace check` (with .NET + ticked `Met`: write TRX first and pass `--results artifacts/trace-results`, `tech-reqtrace.md` § Test evidence) → 0 Errors (except L4/L6 for later steps). Every written card has its marked test.
+9. **Requirements:** re-read linked entries. Run Done-when for each `⬜` entry this step can satisfy through the real boundary (browser, CLI process, HTTP, library call — a green unit suite alone is not proof). ❗ Tick `Met` and fill `Built in` only after observing it, never because `How` mentioned it or a test name exists. Run host-effect Done-whens only with approved **Host** answer; else leave `⬜` for **Needs you** / Release Gate (`Proof: demo`). Run `reqtrace check` (scoped `--only @evolve/<packet>/ids.txt` under `/evolve`; with .NET + ticked `Met`: write TRX first and pass `--results artifacts/trace-results`, `tech-reqtrace.md` § Test evidence) → 0 Errors (except L4/L6 for later steps). Every written card has its marked test.
 10. **Step check:** run `workflow-review.md` § Step check on every plan step (including `/evolve` Size M and L; with a Builder, its handoff check runs first; legacy plans: treat `Step {n}R` as this check).
 11. **Close:** tick `✅` on every surface after `Verify`, alignment, ticks, Code tests ledger, Sync check, and clean Step check. Never rewrite review **Release** or **Counts**; deferred findings stay `⬜`. Chat-only review: update status table.
 12. **Report:** print progress note (`tech-reporting.md` § Progress note; `left:` non-`✅` steps/findings; `{Items}` at phase close or block; under `/evolve` follow `workflow-evolve.md` § Progress note; skip under `/docs-repair` and port workflows).
@@ -65,7 +65,7 @@ Right: Walk `Export.Create` for empty-name guard and length limit, add code test
 - Confirm every step/finding has its Code tests ledger line and no added/changed diff member is unbooked (`git diff --stat` + untracked files).
 - Re-verify all requirements `Met ✅`, test IDs `✅`, or findings resolved.
 - Run full Release build + all tests per loaded tech skill; filter output to errors (Section 4.17). .NET: write TRX (`tech-reqtrace.md` § Test evidence).
-- Run `reqtrace check` (.NET: `--results artifacts/trace-results`) → `Result: 0 errors` (exit `2` ≠ pass).
+- Run `reqtrace check` (scoped `--only @evolve/<packet>/ids.txt` under `/evolve`; .NET: `--results artifacts/trace-results`) → `Result: 0 errors` (exit `2` ≠ pass).
 - Web UI: run planned journeys and walk changed pages in integrated browser.
 - Print status table before entering Stage 4 (must be green):
 
@@ -86,9 +86,9 @@ Read `tech-reporting.md` now. Write the briefing (§ Briefing) before Stage 5, e
 
 ## Stage 5 — Closing Review
 
-- Run `workflow-review.md` (**Closing Review** mode) on full built scope in a fresh-context subagent if supported (`workflow-review.md` § Fresh context). File: `reviews/review_<slug>-closing_<n>.md`, `n` from 1.
+- Run `workflow-review.md` (**Closing Review** mode) on full built scope in a fresh-context subagent if supported (`workflow-review.md` § Fresh context). File: `reviews/review_<slug>-closing_<n>.md` (or `evolve/<packet>/reviews/` under `/evolve`), `n` from 1.
 - **Ready** → Stage 6.
-- **Blocked** → remediate Error and High Performance findings via Stage 2, re-run Stage 3 for touched scope, rewrite Stage 4, re-review `_<n+1>` on fix diffs + `_<n>` findings + interaction surface (`workflow-review.md` § Modes). Two failed remedies → blocker.
+- **Blocked** → remediate Error and High Performance findings via Stage 2, re-run Stage 3 for touched scope, rewrite Stage 4, re-review `_<n+1>` on fix diffs + `_<n>` findings + interaction surface (`workflow-review.md` § Modes). Under `/evolve`, cap Closing Review at **2 iterations** per slice; hand remaining findings to the person. Two failed remedies → blocker.
 - Remediate Cosmetic, Refactoring, and non-High Performance unless user defers (deferred stays `⬜` in **Not done**).
 - Skip under `workflow-docs-repair.md` or § Review until clean (still run Stage 4).
 - **Exam (on request only):** `exam`/`with exam`/`/council exam` → `workflow-council.md` Exam after Ready (`quick`/`lite` → Lite Exam). **Holds** → Stage 6; **Does not hold** → fix kill shots, re-Exam `_<n>`.
@@ -98,7 +98,7 @@ Read `tech-reporting.md` now. Write the briefing (§ Briefing) before Stage 5, e
 
 Read `tech-reporting.md` § Run report if not loaded. Write per `tech-reporting.md` § Run report on every exit (parent reports once). Mirror **Not done**, **Needs you**, and **Problems** in briefing **Open** (when Stage 4 ran). Include:
 - **Not done:** non-`✅` steps/test IDs/findings, deferred findings, unrun checks.
-- **Needs you:** unresolved `C{n}`, Open Questions, out-of-scope items, unapproved deviations, unnamed user-visible behavior from code tests. Outside `/evolve` with new marked tests, add: *"Reply `accept` to record the built state; until then, deleting one of the new tests stays an open gap instead of an error."* On that reply: `reqtrace accept` (`tech-reqtrace.md` § Accept).
+- **Needs you:** unresolved `C{n}`, Open Questions, out-of-scope items, unapproved deviations, unnamed user-visible behavior from code tests. Outside `/evolve` with new marked tests, add: *"Reply `accept` to record the built state; until then, deleting one of the new tests stays an open gap instead of an error."* On that reply: `reqtrace accept --only <IDs>` (`tech-reqtrace.md` § Accept).
 - **Problems:** failed `Verify`, red build/tests, unmet Done-when, Closing Review **Blocked**, Exam **Does not hold**, phase mismatch, 2-attempt cap, collision.
 - **Deviations:** built code differing from `How`/Before-After or Fix.
 

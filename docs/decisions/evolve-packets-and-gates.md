@@ -1,0 +1,22 @@
+# Decision — Multi-packet `/evolve`, speaking gates, safety stops, and reader-first reporting
+
+**Status:** accepted
+
+**Context:** Parallel feature work in one repository broke down under `/evolve`'s single flat queue, opaque gate names (`Gate A`, `Gate E`, `Gate B`), and top-level `plans/`/`reviews/`/`councils/` piles. Accepted features sat uncommitted for days; provisional code proceeded past waiting decision cards; huge requirement batches produced walls of jargon without outsider context; cross-repo dependencies lived only in chat prose; and port recovery books duplicated build status after handing areas to `/evolve`.
+
+**Decision:**
+- Replace lettered gates with speaking names everywhere: **Spec Gate**, **Decision Gate**, **Release Gate**, and **Commit Stop**.
+- Track multiple features in `evolve/state.md` via a **Packet table** (`Packet | Status | Cards | Depends on | Note`) with 11 closed statuses (`inbox`, `draft`, `gate-spec`, `planned`, `building`, `built`, `gate-release`, `accepted`, `committed`, `on-hold (<prior-status>)`, `dropped`), at most one `building` packet per working copy, per-packet folders `evolve/<packet>/` (`ids.txt`, `queue.md`, `commit_message.md`, `commit_paths.txt`; deleted once all slices are `committed`), persistent `evolve/handoffs/`, drop-folder `evolve/inbox/<slug>.md`, and a read-only `/evolve status` view.
+- Enforce safety stops: **Commit Stop** after Release Gate accept (clean-state checks, per-packet `evolve/<packet>/commit_message.md` and `commit_paths.txt`, stops for `committed [<packet>]`; blocks starting new slices of another packet while any packet is `accepted`); provisional decision tracking (`Packet:` + `Built with: <option> (provisional)` restricted to reversible non-§4-hard-gate choices, blocking Release Gate accept); drop-folder `evolve/inbox/<slug>.md` capture during active builds or parallel sessions; `Session:` collision guard (cleared only by the session that acquired it); ~15-requirement packet split at intake; and a 2-iteration Closing Review cap per slice.
+- Support read-only cross-repo dependencies (`<repo-path>#<packet>`) and inbox-format handoffs; make `evolve/state.md` the single build-status owner once a recovered port area enters `/evolve`.
+- Enforce outsider-perspective reporting in Section 4.16 and `tech-reporting.md`: never ask internal tool/file plumbing; state the problem and expected consequences of Option A, Option B, and doing nothing concisely; open Spec deltas and Briefings with plain-language "What this is about" / "What changed" and close with "What happens next"; group Spec delta requirements by experienceable slices with optional group-by-group chat review above ~8 requirements.
+- Split filled `/evolve` templates and stop examples into companion [`workflow-evolve-templates.md`](../../.github/skills/workflow-evolve-templates.md) to respect skill size budgets.
+
+**Rejected:**
+- Keeping `Gate A`/`Gate E`/`Gate B` with subtitles — subtitles were dropped in progress notes and chat, leaving opaque letters.
+- Introducing a separate manual workflow-kit SemVer number — adds maintenance friction when repositories sync directly from `CopilotAIWorkflow`; explicit adoption/update steps in `README.md` § Adopting handle upgrades cleanly.
+- Keeping all `/evolve` stop and status examples inside `workflow-evolve.md` — pushes the main skill well past the 20 KB budget.
+
+**Consequences:** Human stops are self-explanatory and bounded; multiple features can coexist (`planned`, `on-hold`, `building`, multiple `accepted` awaiting commit) without colliding. Both `tech-reqtrace.md` (~13 KB vs 12 KB frequent budget) and `workflow-evolve.md` (~22.8 KB vs 20 KB workflow budget) slightly exceed default size budgets because multi-packet safety stops, per-slice `planned → due`, cross-repo dependencies, and lock-conflict recovery must load together without losing decision rules or traces (`tech-instructions.md` § Size budgets: precision wins over size).
+
+**Enforced in:** [`copilot-instructions.md`](../../.github/copilot-instructions.md) §4.16, §5.1, §6; [`tech-reporting.md`](../../.github/skills/tech-reporting.md); [`tech-reqtrace.md`](../../.github/skills/tech-reqtrace.md); [`workflow-evolve.md`](../../.github/skills/workflow-evolve.md); [`workflow-evolve-templates.md`](../../.github/skills/workflow-evolve-templates.md); [`workflow-implement.md`](../../.github/skills/workflow-implement.md); [`workflow-port-dotnet-rust.md`](../../.github/skills/workflow-port-dotnet-rust.md); [`README.md`](../../README.md) § Workflow overview, § Adopting.

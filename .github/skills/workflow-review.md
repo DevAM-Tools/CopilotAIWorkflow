@@ -16,14 +16,14 @@ Default **full review**. Use **static review** only on explicit request (`static
 
 | Mode | Do |
 |------|----|
-| Full | Read sources, tests, docs, call sites. Run in-scope Release build, scoped tests (`tech-test.md`), Playwright journeys; inspect changed UI in integrated browser (Section 4.8). Record commands in **Test Execution**. Red build/test → Error with output in `Context`. Never explore beyond those commands |
+| Full | Read sources, tests, docs, call sites. Run in-scope Release build, scoped tests (`tech-test.md`), Playwright journeys; inspect changed UI in integrated browser (§4.8). Record commands in **Test Execution**. Red build/test → Error with output in `Context`. Never explore beyond those commands |
 | Static | Read sources, tests, docs; judge tests from source. **Test Execution:** `Not run — static review`. Run no build, tests, Playwright, debugger, or app |
-| Step check | Per-step mini review (`workflow-implement.md` Stage 2 item 10, every step of `/implement` and `/evolve` including Size M and L): all new/modified files in step diff + interaction surface, run by session/Lead. § Step check. No file |
-| Closing Review | Full built scope (`workflow-implement.md` Stage 5) + plan, requirements, briefing, each `### Step check`, Closing hunts. Reuse Stage 3 build/tests if only `reviews/` changed since (state in **Test Execution**). Re-review `_<n+1>`: fix diffs + `_<n>` findings + interaction surface (§ Step check **Scope**) + full suite. File: `reviews/review_<slug>-closing_<n>.md`, `Mode: full review · Closing Review` |
+| Step check | Per-step mini review (`workflow-implement.md` Stage 2 item 10, every step of `/implement` and `/evolve`, Size M and L included): all new/modified files in diff + interaction surface, run by session/Lead (§ Step check; no file) |
+| Closing Review | Full built scope (`workflow-implement.md` Stage 5) + plan, requirements, briefing, each `### Step check`, Closing hunts. Reuse Stage 3 build/tests if only `reviews/` or `evolve/` changed since (state in **Test Execution**). Re-review `_<n+1>`: fix diffs + `_<n>` findings + interaction surface + full suite (under `/evolve`, cap 2 iterations/slice). File: `reviews/review_<slug>-closing_<n>.md` (or `evolve/<packet>/reviews/`), `Mode: full review · Closing Review` |
 
 ## Fresh context
 
-Run Closing Review and its re-reviews in one fresh-context subagent (on `/implement` model or strongest available) where supported (Section 4.14). Parent writes brief; subagent runs this skill end to end. Copy the depth, not the content:
+Run Closing Review and its re-reviews in one fresh-context subagent (strongest available model) where supported (§4.14). Parent writes brief; subagent runs this skill end to end. Copy the depth, not the content:
 
 ```text
 Review in Closing Review mode per .github/skills/workflow-review.md. Read .github/copilot-instructions.md unless loaded.
@@ -34,13 +34,13 @@ Write only: reviews/review_export-closing_1.md. Never edit another file or run g
 Report: path, Release line, bucket counts.
 ```
 
-- Parent records **start lists** (Section 4.14) before start and checks after return: any diff outside the review file → **Undo** (Section 4.14), re-run review.
-- Parent edits nothing during the run and never edits the review file; remediates per `workflow-implement.md` Stage 5.
+- Parent records **start lists** (§4.14) before start and checks on return: diff outside review file → **Undo** (§4.14), re-run.
+- Parent edits nothing meanwhile and never edits the review file; remediates per `workflow-implement.md` Stage 5.
 - Subagent fails or writes no file → retry once, then run in session and log `Closing Review: in session — {reason}` once in run report.
 
 ## Step check
 
-Mandatory per-step mini review of `/implement` and `/evolve` (never skipped, including `/evolve` Size M and L). Reviews at least every new and modified file of the step's diff plus what it can break — never the whole repo (Closing Review covers full integration). Runs inside the step: no Stage 1 question, step's loaded skills, no Stage 5 file (`Scope` + `Result` replace review file).
+Mandatory per-step mini review of `/implement` and `/evolve` (never skipped, Size M and L included). Reviews every new/modified file in diff plus what it can break — never the whole repo (Closing Review covers full integration). Runs inside the step: no Stage 1 ask, step's loaded skills, no Stage 5 file (`Scope` + `Result` replace review file).
 
 **Scope:**
 - Every new, modified, or deleted file in the step's diff against **start lists** (Section 4.14 — any path whose status, diff stat, or mtime changed, catching second edits to new files and reverts), plus step `Where` and `Docs`.
@@ -91,8 +91,8 @@ Enumerate scope files, run Tech Load (Section 3), read `custom_instructions.md` 
 
 - Read in tiers (`tech-docs.md` § Reading tiers); record `Read:`. Run Impact search (hits enter Docs hunt).
 - Enumerate in-scope files and test projects. Read plans in full (Step check: § Step check **Scope**), plus linked requirements, cards, architecture, and guides in full.
-- If `reviews/briefing_<slug>*.md` exists, read it first and verify every **Concept** row, diagram edge, card clause, and **Files** row against source.
-- Read in-scope files, related tests, direct dependencies, call sites, and type definitions. Map composition (callers, callees, shared state, ordering, combined error paths) and name in-scope **hot paths** before Stage 4.
+- If `reviews/briefing_<slug>*.md` or `evolve/<packet>/briefing*.md` exists, read it first and verify every **Concept** row, diagram edge, card clause, and **Files** row against source.
+- Read in-scope files, tests, direct deps, call sites, and type defs. Map composition (callers, callees, shared state, order, error paths) and name **hot paths** before Stage 4.
 - Full review: run Release build (check C# width settings, `tech-csharp.md`) and scoped tests; record in **Test Execution**. Rule out collisions (Section 4.14) before calling failures defects.
 
 ## Stage 4 — Review
@@ -120,7 +120,7 @@ Record finding IDs or `none` on Summary **Checks**.
 | API | Invalid states unrepresentable; try/result at expected-failure boundaries; misuse analysis; public snippet matches plan |
 | Agent access | `tech-agent-access.md`: surface or waiver; parity; contract properties; security |
 | Orphans | Unused types/APIs/files; dead code; stale docs; deprecated patterns; leaked internals; least visibility |
-| Repo | §4.7: Windows/Linux/macOS x64+ARM64; UTF-8 console once; Debug = Release; line length; no code dates; copyright header; clean mandatory lint; no unapproved dependency/vendor/script; MIT/Apache-2.0/BSD-like license; **public-repo hygiene** on tracked files (exempt kit files/docs in a kit repo: no local paths `/mnt/...`, `C:\...`, `E:\...`, `/Users/...`, `/home/...`, WSL distro names, or local-machine assumptions; no tracked `state.md`/`open.md` or ephemeral markers `Builder:`, `Gates:`, `Last dream`) |
+| Repo | §4.7: Windows/Linux/macOS x64+ARM64; UTF-8 console once; Debug = Release; line length; copyright; clean lint; no unapproved dep/vendor/script; MIT/Apache-2.0/BSD-like license; **no time/private data/decision history** (`tech-docs.md` § No history — Error); **public-repo hygiene** on tracked files (exempt kit files/docs in kit repo: no local paths `/mnt/...`, `C:\...`, `E:\...`, `/Users/...`, `/home/...`, WSL distros, or local-machine assumptions; no tracked `state.md`/`open.md` or ephemeral markers `Session:`, `Builder:`, `Gates:`) |
 | UI | `tech-web.md`: phone-first; breakpoints; density + target sizes per pointer; phone chrome <25% height; entries vs tables; ≤3-row designed cards; overflow; icon actions; declared header tools; shortened-text tooltips (open hover/focus, close leave/`Escape`); dark-gray desaturated token bounds + token-walk test; light theme only on request w/ switch; a11y; Playwright journeys (Full: run, fail=Error; Static: exist & can fail); **Mockup parity** (phone + notebook: info, entry form, state colors, actions, expanders → `parity: {page} — match` or IDs; replaced pattern w/o ADR = Error). Illustrations: `workflow-illustrate.md` only |
 | Debug | Smallest native command; filterable tests; observable errors; traces; no human-only debugger for core logic |
 
@@ -148,7 +148,7 @@ Hunt undocumented encoded choices (algorithm, layout, lock/atomic, error policy,
 
 Run Sync check over scope + Impact hits; walk `tech-docs.md` § Review severity without sampling.
 - **Docs code:** contract doc comments + meaning/dependency Related on every type/member; comment-only read passes; tags on perf/invariant/security/sync; no history, commented-out code, stale params, or repeating file header.
-- **Docs project:** README, architecture, concepts, domain, guides, ADRs, package docs match code; boundaries/deps/flows/invariants kept or arch+ADR updated (silent break = Error); concepts/domain in homes; new/moved components in Overview; `README.md` + `docs/architecture.md` exist; ≥2 components → SVG component diagram = **May depend on**; touched flow >3 steps or cross-component → flow SVG; >2-party non-compiler coupling on **Easy to miss**; English (§4.6); one home; `Sync:` both ends; links/paths/symbols/commands resolve; **public-repo hygiene** (exempt kit files/docs in a kit repo: no citations to `plans/`, `reviews/`, `councils/`, `illustrations/`, `docs-repair/`, `evolve/`, `state.md`, `open.md`, or `Q-*` IDs from tracked product docs/ADRs/specs; no workstation paths/details; when porting/rebuilding, no leftover source-language exception types, BCL APIs, or private field names in `docs/reference/` or `docs/concepts.md`).
+- **Docs project:** README, architecture, concepts, domain, guides, ADRs, package docs match code; boundaries/deps/flows/invariants kept or arch+ADR updated (silent break = Error); concepts/domain in homes; new/moved components in Overview; `README.md` + `docs/architecture.md` exist; ≥2 components → SVG component diagram = **May depend on**; touched flow >3 steps or cross-component → flow SVG; >2-party non-compiler coupling on **Easy to miss**; English (§4.6); one home; `Sync:` both ends; links/paths/symbols/commands resolve; **no time/private data/decision history** (`tech-docs.md` § No history — Error); **public-repo hygiene** (exempt kit files/docs in kit repo: no citations to `plans/`, `reviews/`, `councils/`, `illustrations/`, `docs-repair/`, `evolve/`, `state.md`, `open.md`, or `Q-*` IDs in tracked product docs/ADRs/specs; no workstation paths; when porting/rebuilding, no leftover source-language exceptions, BCL APIs, or private fields in `docs/reference/` or `docs/concepts.md`).
 
 File once and cite both hunts when also a Consistency defect.
 

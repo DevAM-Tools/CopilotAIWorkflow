@@ -73,7 +73,7 @@ Write `spec/index.md` so a newcomer needs no code. Prose only; no IDs.
 ```markdown
 # Spec — {system}
 
-{Who asked, the job, why now, what this is, who it serves, where it sits.}
+{The job, what this is, who it serves, where it sits — zero dates, names, or decision history (`tech-docs.md` § No history).}
 
 ## User groups
 - {group, ≥1} — {expectations and differences}
@@ -129,7 +129,7 @@ Use Section 4.16 form with `**Source:** Requirements` (under `/evolve`, write ca
 
 ### Stage 6 — Write
 
-- Edit per `tech-spec.md` § Editing shared knowledge; update `spec/index.md`.
+- Edit per `tech-spec.md` § Editing shared knowledge and `tech-docs.md` § No history (zero dates, names, or decision history in requirement text or Done-when); update `spec/index.md`.
 - Before retiring, replacing, or rewording an entry: run `reqtrace show <ID>` and list affected cards/tests under **Conflicts resolved** or Spec delta (`/plan` updates them).
 - Run `reqtrace check` → 0 Errors (`proposed` raises no L4; fix F1–F5, L1).
 - Start `Met` as `⬜`; tick only after Done-when **ran**. In Delta mode, read `tech-reporting.md` § Spec delta now and write the Spec delta.
@@ -160,8 +160,8 @@ Approval activates entries:
 
 | Run | Approver | Then |
 |-----|----------|------|
-| `/requirements` alone | User in chat | Set entries `active`; run `reqtrace accept --allow-gap "cards and tests follow in /plan"` per `tech-reqtrace.md` § Accept |
+| `/requirements` alone | User in chat | Set entries `active`; run `reqtrace accept --only <IDs> --planned` per `tech-reqtrace.md` § Accept |
 | From `/plan` Stage 0 | Plan approval | `workflow-plan.md` § Completion |
-| From `/evolve` | Gate A | `workflow-evolve.md` § Gate A |
+| From `/evolve` | Spec Gate | `workflow-evolve.md` § Spec Gate |
 
 Approval requires explicit words (`tech-reqtrace.md` § Accept); questions or comments leave entries `proposed`.

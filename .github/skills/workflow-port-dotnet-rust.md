@@ -112,6 +112,8 @@ Files under `port/` (templates: `workflow-port-dotnet-rust-books.md`): `MANIFEST
 
 In rustdoc, name the source (`Port of Namespace.Type.Member.`); never put `DV-*`/`BL-*`/`IM-*` in code (Section 4.1).
 
+**Handoff to `/evolve` (single status owner):** once a recovered area passes alignment/recovery and enters `/evolve`, port or recovery status books (`port/STATUS.md` and any project recovery ledgers) link to the packet in `evolve/state.md` and hold no build status of their own (`workflow-evolve.md` Stage 1); §7 balance closes on the handed-off assembly.
+
 ## 8) Autonomy boundaries
 
 | Situation | Action |

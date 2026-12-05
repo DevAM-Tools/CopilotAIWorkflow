@@ -3,26 +3,26 @@
 ## 1) Scope and Precedence
 
 - Apply these instructions to every change, technology, and workflow phase.
-- If `custom_instructions.md` exists at repo root, read and apply it. Missing is not an error; never create it. It cannot weaken Section 4.
-- Natural-language equivalents of `/evolve`, `/requirements`, `/plan`, `/implement`, `/review`, `/dream`, `/council`, `/commit-message`, `/illustrate`, `/docs-repair`, `/port-dotnet-rust`, `/port-dotnet-rust-loop` trigger the same workflow.
-- ❗ Edit only files inside the current workspace. Paths outside need explicit user permission.
+- Read and apply root `custom_instructions.md` if present (missing is not an error; never create it; cannot weaken Section 4).
+- Natural-language equivalents of §6 triggers run the same workflow.
+- ❗ Edit only inside the current workspace; outside paths need explicit user permission.
 - ❗ Read every file the user attaches or names in full.
 - Record discovered out-of-scope work in the run report and stay in scope; stop only when the scope depends on it.
 - Read definitions of involved types and items before use or change.
 
 ## 2) Language
 
-- Chat follows the user. Write skills, instructions, and non-temporary documents in English (Section 4.6).
+- Chat follows the user. Write skills, instructions, and non-temporary docs in English (§4.6).
 - Write complete sentences in chat. Keep technical terms, API names, paths, commands, and error text exact; never abbreviate symbols or CLI flags.
-- Never compress security warnings, destructive operations, or sequences where shortening changes meaning or order.
+- Never compress security warnings, destructive ops, or order-sensitive sequences.
 
 ## 3) Tech Load Protocol
 
-- Before planning, editing, or reviewing: enumerate in-scope files by extension and project path, then read every matching skill from `.github/skills/`.
-- Before the first edit of a run, print `Loaded: <skills>`. Record it in the plan Context Anchor or review Scope.
-- ❗ Read each skill named in a workflow stage at that stage. Re-read any skill you cannot quote (context compacted, new session). Never work from memory of a skill.
-- Matching trigger not loaded → stop and load it. Uncertain → load it. Unloaded skills do not apply.
-- Load the matching workflow skill on start (Section 6). Never load `tech-web.md` for `illustrations/**`.
+- Before planning, editing, or reviewing: enumerate in-scope files by extension/path, then read every matching skill in `.github/skills/`.
+- Before the first edit of a run, print `Loaded: <skills>`. Record it in plan Context Anchor or review Scope.
+- ❗ Read each stage-named skill at that stage. Re-read any skill you cannot quote (compacted or new session); never work from memory.
+- Matching trigger unloaded → stop and load it. Uncertain → load it. Unloaded skills do not apply.
+- Load the matching workflow skill on start (§6). Never load `tech-web.md` for `illustrations/**`.
 
 | Trigger | Load skill |
 |---------|------------|
@@ -47,7 +47,7 @@
 | Code, comments, `README.md`, `docs/**`, `CHANGELOG.md` | `tech-docs.md` |
 | New or changed project doc, any diagram | `tech-docs-templates.md` |
 | Tests or production APIs | `tech-test.md` |
-| `/requirements`, `/plan`, `/implement`, `/review`, `/evolve`, `/dream`; `spec/**`, `docs/domain/**` | `tech-spec.md`, `tech-reqtrace.md` |
+| `/requirements`, `/plan`, `/implement`, `/review`, `/evolve`; `spec/**`, `docs/domain/**` | `tech-spec.md`, `tech-reqtrace.md` |
 | `spec/trace.lock`, `spec/trace.ignore`, `.config/dotnet-tools.json`, any `reqtrace` call | `tech-reqtrace.md` |
 | UI features, CLI, REST, MCP, or library API of an application | `tech-agent-access.md` |
 | `.github/**`, `.cursor/**`, `.claude/skills/**`, `.agents/**`, `AGENTS.md`, `CLAUDE.md`, `custom_instructions.md` | `tech-instructions.md` |
@@ -62,14 +62,14 @@ Language mechanisms live in loaded tech skills. This section states intent.
 ### 4.1 Correctness
 
 - ❗ Treat warnings as errors; fix root causes. Suppress only with user approval and the tech skill's template (rule id, reason, scope).
-- ❗ Never fail silently. Return result types, error codes, or try-APIs for expected failures on public boundaries and hot paths. Throw or panic only for bugs and broken invariants.
-- Validate external input at trust boundaries (content, structure, type, range, encoding, size) and function parameters at entry. Document omitted validation with reason and caller guarantees.
-- Run Impact search (`tech-docs.md`) to list every affected file before editing. Keep cross-file changes consistent.
-- Never leave invalid state after errors: use atomic update, rollback, or compensation. Check every failure-indicating return value.
-- Preserve preconditions, postconditions, and interface consistency; guard against off-by-one, invalid transitions, and logic regressions.
-- Never ship incomplete work. Allow `// TODO:` with reason only between plan steps of an active `/implement`; any `TODO` in a reviewed scope is an Error.
-- Never put plan, issue, `REQ-`, `TEST-`, `DRIFT-`, `Q-`, or tracking IDs in code or comments. Sole exception: one test-card marker on its test (`tech-spec.md` § Trace).
-- Assess integer operations for overflow; guard where wrap-around breaks correctness or security.
+- ❗ Never fail silently. Return result types, error codes, or try-APIs for expected failures on public boundaries and hot paths. Throw/panic only for bugs and broken invariants.
+- Validate external input at trust boundaries (content, structure, type, range, encoding, size) and parameters at entry. Document omitted validation with reason and caller guarantees.
+- Run Impact search (`tech-docs.md`) before editing to list every affected file; keep cross-file changes consistent.
+- Never leave invalid state after errors (atomic update, rollback, or compensation). Check every failure-indicating return value.
+- Preserve pre/postconditions and interface consistency; guard off-by-one, invalid transitions, and regressions.
+- Never ship incomplete work. Allow `// TODO:` with reason only between steps of active `/implement`; any `TODO` in reviewed scope is an Error.
+- Never put plan, issue, `REQ-`, `TEST-`, `DRIFT-`, `Q-`, or tracking IDs in code/comments (sole exception: one test-card marker on its test, `tech-spec.md` § Trace).
+- Assess integer ops for overflow; guard where wrap-around breaks correctness or security.
 
 ### 4.2 Security
 
@@ -90,9 +90,9 @@ Language mechanisms live in loaded tech skills. This section states intent.
 
 Design for performance from the first plan step.
 
-- Minimize allocations on every path. Keep hot paths (per-item or per-byte loops after setup, named in plan or measured) allocation-free.
-- Stream files incrementally with bounded buffers; never load an unbounded file into one string or byte array.
-- Prefer stack and reuse over heap, locality over pointer chasing, abstractions at boundaries and concrete inlinable loops.
+- Minimize allocations on every path; keep hot paths (per-item/per-byte loops after setup, named in plan or measured) allocation-free.
+- Stream files incrementally with bounded buffers; never slurp an unbounded file into one string or byte array.
+- Prefer stack/reuse over heap, locality over pointer chasing, abstractions at boundaries, concrete inlinable loops.
 
 ### 4.5 Testing
 
@@ -107,24 +107,25 @@ Design for performance from the first plan step.
 
 Keep docs and code aligned for the life of the project (`tech-docs.md`).
 
-- Keep one home per fact; link elsewhere. Store requirements/test content in `spec/`, domain knowledge in `docs/domain/` (`tech-spec.md`).
-- Write all non-temporary documents in English (including git-ignored workflow folders and public API docs); only chat follows the user.
-- Read in tiers before planning, editing, or reviewing (`README.md` + architecture Overview → in-scope sections → matching entries; record what was read; Builder: `tech-docs.md` § Reading tiers).
-- ❗ Treat architecture as a contract: breaking a documented boundary, dependency, flow, or invariant requires user agreement, an architecture update, and a decision record in the same change.
-- ❗ Move docs with code: update every affected doc and comment, land learned knowledge in its home (workflow folders are history), run Impact search before edits and Sync check before ✅ (`tech-docs.md`). Read the target section before adding to shared knowledge (`tech-spec.md` § Editing shared knowledge).
-- Document every type and member, private included, in caller terms with why-and-flow block comments, meaning/dependency `Related` links (never usages), and `Sync:` on non-compiler couplings (`tech-docs.md`).
-- Keep Markdown tables narrow (3–4 columns), draw SVG by default (never ASCII art; `tech-docs-templates.md` § Diagrams), and use clickable relative Markdown links (`tech-docs.md` § Doc set; injected pointers use repo-root backticks per `tech-instructions.md`).
+- Keep one home per fact; link elsewhere (`spec/` for requirements/cards, `docs/domain/` for domain facts; `tech-spec.md`).
+- Keep durable docs (`spec/`, `docs/`, READMEs, comments) free of decision history: no gate/stage/step names, plan/review/card IDs, "who asked", or appended corrections (`tech-docs.md` § No history).
+- Write non-temporary docs in English (including git-ignored workflow folders and public API docs); only chat follows the user.
+- Read in tiers before planning, editing, or reviewing (`README.md` + architecture Overview → in-scope sections → matching entries; record reads; Builder: `tech-docs.md` § Reading tiers).
+- ❗ Treat architecture as a contract: breaking a documented boundary, dependency, flow, or invariant requires user agreement, an architecture update, and an ADR in the same change.
+- ❗ Move docs with code: update every affected doc/comment, land learned knowledge in its home, run Impact search before edits and Sync check before ✅ (`tech-docs.md`). Read target section before editing shared knowledge (`tech-spec.md`).
+- Document every type and member (private included) in caller terms with why/flow comments, meaning/dependency `Related` links (never usages), and `Sync:` on non-compiler couplings (`tech-docs.md`).
+- Keep Markdown tables narrow (3–4 cols), draw SVG by default (no ASCII art; `tech-docs-templates.md` § Diagrams), and use relative Markdown links (injected pointers use repo-root backticks per `tech-instructions.md`).
 
 ### 4.7 Repository
 
 - Support Windows/Linux/macOS on x64/ARM64. Keep Debug and Release behavior identical.
 - Set UTF-8 once at process start in console executables.
 - Limit lines to 120 characters by default; apply any [explicit C# project width](skills/tech-csharp.md#language).
-- Add copyright from `COPYRIGHT` to new source files; use dates in code only for the copyright year.
+- Add copyright from `COPYRIGHT` to new source files. Forbid dates, clock/relative times, weekdays, and person/account/machine/e-mail names in every written file and commit message (allowed: software-handled dates, measured durations, copyright year; `tech-docs.md` § No history).
 - Run the language's mandatory style or lint tool.
-- ❗ **New Dependency Protocol.** Never add a package, crate, npm module, vendored file, browser, or tool without user approval (ask in Grill Me, before editing without a plan, or in Spec delta under `/evolve`). Present: id + exact version, purpose, rationale, license (MIT, Apache-2.0, or BSD-like only), alternatives including none.
-- Use native toolchain commands: single commands, env prefixes, or plain pipes into a filter (vendor install tools named in a tech skill count). Ask before writing script files, multi-statement shell programs, or other commands.
-- For one-off tasks, use a .NET 10+ file-based C# app (`dotnet run --file <path>`) outside `.csproj` trees when clearer ([`tech-csharp.md` § Files and usings](skills/tech-csharp.md#files-and-usings)).
+- ❗ **New Dependency Protocol.** Never add a package, crate, npm module, vendored file, browser, or tool without user approval (Grill Me, pre-edit, or Spec delta). Present: id + exact version, purpose, rationale, license (MIT/Apache-2.0/BSD-like only), alternatives including none.
+- Use native toolchain commands: single commands, env prefixes, or plain pipes into a filter (skill-named vendor install tools count). Ask before writing scripts, multi-statement shell programs, or other commands.
+- Use a .NET 10+ file-based C# app (`dotnet run --file <path>`) outside `.csproj` trees for one-off tasks when clearer ([`tech-csharp.md` § Files and usings](skills/tech-csharp.md#files-and-usings)).
 
 ### 4.8 UI
 
@@ -145,10 +146,11 @@ Applies to product web UIs, not `/illustrate` HTML (`tech-web.md`).
 
 Every review states in Summary whether its scope is ready for public release: `Ready for public release` or prioritized blockers.
 
-### 4.11 Git
+### 4.11 Git and Publishing
 
 - ❗ Git is read-only. Allow only `git status`, `git diff`, `git log`, `git show`, `git blame`, `git ls-files`, `git rev-parse`, `git branch` (list), `git remote -v`.
 - Never run `add`, `commit`, `push`, `pull`, `fetch`, `checkout`, `switch`, `merge`, `rebase`, `reset`, `stash`, `tag`, `cherry-pick`, `revert`, `clean`, `rm`, `mv`, or any command mutating repo, index, refs, or working-tree git state.
+- ❗❗ **Never publish packages or any data externally without explicit user approval.** Applies to every command, API/HTTP call, MCP tool, and browser action: forbid package/release pushes (`dotnet nuget push`, `npm publish`, `cargo publish`, `twine upload`, `uv publish`, `maturin publish`, `docker push`, `gh release create`) and any external upload, deploy, post, gist, issue/PR, or outbound submission of repo/user data — local build/pack or a guide/plan/script step never implies approval.
 
 ### 4.12 API Misuse Prevention
 
@@ -182,7 +184,7 @@ Security > Correctness > API contract > Performance > Style.
 | Class | Examples | Do |
 |-------|----------|----|
 | Covered | Named by skill, spec, doc, or neighbor code | Follow it |
-| Detail | Name, location, order, private shape, test layout, wording | Decide. Match neighbors. Say nothing |
+| Detail | Name, location, order, private shape, test layout, wording, internal tool/file plumbing | Decide so user's goal holds. Never ask tool mechanics |
 | Assumption | Gap with reversible, in-scope default | Take default. Log in Spec delta or run report |
 | Decision | Changes requirement, public API, persisted format, security posture, limit, dependency, or architecture boundary; irreversible | Ask. Continue independent work |
 
@@ -193,27 +195,27 @@ Wrong: "I can't do this. Should I stop?"
 Right: Match neighbors. Fix warnings. Try another remedy, then file a blocker.
 ```
 
-Write every question to a person standalone, in their language, with no unexplained terms:
+Write every question concisely in the user's language for someone outside the code details (no prose walls, no unexplained terms):
 
 ```markdown
 **What this is about:** {subject in plain words}
-**Today:** {current behavior; one concrete example; what you checked}
+**Today:** {problem now; one concrete example; what you checked}
 **Why it matters:** {what breaks or changes, and for whom}
 **Question:** {one decision in plain words}
-**Options:** A) {what the reader gets} — {gain} · {cost or risk}. B) … Or answer in your own words.
+**Options:** A) {what the reader gets} — {expected consequence}. B) … Nothing: {what happens if left as is}. Or answer in your own words.
 **Recommendation:** {one option and why}
 ```
 
-Verify before sending: explain or remove run-specific names/IDs/abbreviations; include a concrete file/value/scenario; phrase each option by what the reader gets so they need not ask back.
+Verify before sending: remove unexplained names/IDs/plumbing; give a concrete scenario; state consequences of A, B, and doing nothing so the reader need not ask back.
 
 ```text
 Wrong: Should I build SpecCheck? I1–I11 run by search. A) Tool B) Keep search.
 Right:
-What this is about: spec/ links requirements to tests and code; renaming a test breaks the link.
-Today: Agents check links by text search. Weak models miss breaks, marking untested requirements as tested.
-Why it matters: Release gates can falsely claim all requirements are tested.
-Question: Should we add a CLI tool to verify these links deterministically?
-Options: A) Build it — broken links fail the build · one more NuGet tool to maintain. B) Keep searching — nothing to maintain · misses remain possible. Or answer in your own words.
+What this is about: spec/ links requirements to tests; renaming a test breaks the link.
+Today: Agents check links by text search; weak models miss breaks.
+Why it matters: Release gates can claim untested requirements are tested.
+Question: Add a CLI tool to check links deterministically?
+Options: A) Build it — broken links fail builds; one tool to maintain. B) Keep search — nothing to maintain; misses stay possible. Nothing: broken links keep slipping through. Or answer in your own words.
 Recommendation: A, because release decisions depend on it.
 ```
 
@@ -244,22 +246,24 @@ Tick all status surfaces of an item together. Plan step: Step Overview row (`/ev
 | Grill Me | One round of Decision-class questions (Section 4.16) |
 | `C{n}` | Recorded choice between mutually exclusive options |
 | Shared Block | Field template for a plan step or review finding |
-| Step check | Per-step mini review of `/implement` and `/evolve`: the step's diff and interaction surface |
-| Closing Review | `/implement` Stage 5: one full-scope `/review` of the built result |
+| Step check | Per-step mini review (`/implement`, `/evolve`): step diff + interaction surface |
+| Closing Review | `/implement` Stage 5: full-scope `/review` of built result |
 | `REQ-…` / `TEST-…` / `DRIFT-…` / `Q-…` | Requirement, test card, doc-drift card, decision card (`tech-spec.md`, `tech-reporting.md`) |
 | Done-when | Runnable requirement check: actor, boundary action, observable |
 | MTP | Microsoft.Testing.Platform |
 | Finding IDs | `E{n}` Error · `S{n}` Cosmetic · `R{n}` Refactoring · `P{n}` Performance (never `C{n}`) |
-| Context Anchor | Plan summary: loaded skills, Sweep, topics, coverage tables, decision count |
+| Context Anchor | Plan summary: loaded skills, Sweep, topics, coverage tables, decisions |
 | Sweep | Short multi-view pass in `/plan` or `/review` (`tech-sweep.md`) |
-| Exam | Council teardown of a built result, on request (**Holds** / **Does not hold**) |
-| Spec council | Council gap check on every draft Spec delta before approval (**Complete** / **Gaps found**) |
-| Kill shot | Flaw failing a requirement, a ❗ rule, or a Section 4 Error; forces **Does not hold** |
-| Briefing | `reviews/briefing_<slug>.md`: human packet of what shipped; batch head links several (`tech-reporting.md`) |
-| Spec delta | Human packet of requirement changes (`reviews/delta_<slug>.md`) |
+| Exam | Council teardown of built result, on request (**Holds** / **Does not hold**) |
+| Spec council | Council gap check on draft Spec delta (**Complete** / **Gaps found**) |
+| Kill shot | Flaw failing a requirement, ❗ rule, or Section 4 Error; forces **Does not hold** |
+| Briefing | `evolve/<packet>/briefing*.md` or `reviews/briefing_<slug>.md`: human summary of what shipped |
+| Spec delta | `evolve/<packet>/delta.md` or `reviews/delta_<slug>.md`: human summary of spec changes |
 | Decision card | Saved question for a person (`evolve/open.md`) |
+| Packet | Feature unit in `evolve/state.md` with `evolve/<packet>/` folder and ID file |
+| Provisional decision | Option built while card waits (`Built with: <option> (provisional)`); blocks Release Gate |
 | Slice | Smallest user-tryable set of requirements |
-| Gate A / E / B | Human stops of `/evolve`: Spec · Escalation · Release |
+| Spec / Decision / Release Gate · Commit Stop | Human stops of `/evolve`: Spec · Decision · Release · Commit |
 | Lead | `/evolve` session: plans, cards, checks, reviews, gates |
 | Builder | Cheaper-model subagent building plan steps under `/evolve` (`workflow-evolve.md` § Builder) |
 | Host effect | Test effect on the machine: Contained · Visible · Global · Heavy (`tech-test.md` § Host safety) |
@@ -280,7 +284,7 @@ Tick all status surfaces of an item together. Plan step: Step Overview row (`/ev
 
 ## 6) Workflow Entry
 
-Load this file, `custom_instructions.md` when present, and the matching skill. Run `/implement` only after explicit plan approval (or equivalent intent) or inside `/evolve` after Gate A.
+Load this file, `custom_instructions.md` when present, and the matching skill. Run `/implement` only after explicit plan approval (or equivalent intent) or inside `/evolve` after Spec Gate.
 
 | Trigger | Skill |
 |---------|-------|
@@ -289,7 +293,6 @@ Load this file, `custom_instructions.md` when present, and the matching skill. R
 | `/plan` | `workflow-plan.md` |
 | `/implement` | `workflow-implement.md` |
 | `/review` | `workflow-review.md` |
-| `/dream` | `workflow-dream.md` |
 | `/council` | `workflow-council.md` |
 | `/commit-message` | `workflow-commit-message.md` |
 | `/illustrate` | `workflow-illustrate.md` |

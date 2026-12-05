@@ -132,3 +132,91 @@
   - **Done when:** An agent runs `check --json` and reads a finding's rule, file, line, message, and fix from stable fields.
   - **State:** active · **Met:** ✅
   - **Proof:** test
+
+### Scope and Proof States
+
+- **REQ-TRACE-SCOPED-ACCEPT** — The tool shall support `accept --only <ID-or-AREA|@<file>>` (repeatable) so only entries in scope are recorded; every other lock line stays unchanged, out-of-scope entries never accepted get no line, and gap reasons are set or dropped only inside scope.
+  - **Done when:** After rewording two accepted requirements and adding a third, `accept --only REQ-A-ONE --allow-gap "the export page is not built yet"` records the new text for A, keeps the old text for B, and adds no line for the third entry.
+  - **State:** active · **Met:** ✅
+  - **Proof:** test
+  - **Built in:** [`src/ReqTrace/Cli/TraceApp.cs`](../../src/ReqTrace/Cli/TraceApp.cs) `TraceApp._Accept`, [`src/ReqTrace/Lock/AcceptScope.cs`](../../src/ReqTrace/Lock/AcceptScope.cs) `ScopeFilter`
+- **REQ-TRACE-SCOPE-AREA** — A `--only` value without `REQ-` or `TEST-` shall match an area token (the first token after the prefix) across spec and lock IDs by exact token equality.
+  - **Done when:** `accept --only EXPORT` records `REQ-EXPORT-CSV` and its card without recording `REQ-EXPORTS-LIST` or `REQ-IMPORT-CSV`.
+  - **State:** active · **Met:** ✅
+  - **Proof:** test
+  - **Built in:** [`src/ReqTrace/Lock/AcceptScope.cs`](../../src/ReqTrace/Lock/AcceptScope.cs) `ScopeFilter._ResolveToken`, [`src/ReqTrace/Model/SpecEntries.cs`](../../src/ReqTrace/Model/SpecEntries.cs) `SpecId.AreaOf`
+- **REQ-TRACE-SCOPE-FILE** — A `--only @<file>` value shall read IDs and areas from the named file, one per line, ignoring blank lines and `#` comments, across `accept`, `due`, `check`, and `report`, and exit 2 on a missing, unreadable, or empty file.
+  - **Done when:** An agent passes `--only @ids.txt` containing comments and IDs to `accept`, `due`, `check`, and `report`, and passes `--only @missing.txt` to observe exit 2.
+  - **State:** active · **Met:** ✅
+  - **Proof:** test
+  - **Built in:** [`src/ReqTrace/Lock/AcceptScope.cs`](../../src/ReqTrace/Lock/AcceptScope.cs) `ScopeFilter._ExpandSelector`
+- **REQ-TRACE-SCOPE-ERRORS** — Scoped `accept` shall refuse only on scope errors (errors on scope entries, unconfirmed cards proving a scope requirement, unreadable lines in a file holding a scope entry, and bad ignore lines); outside errors shall not block.
+  - **Done when:** A stray line in an unrelated file passes `accept --only EXPORT`, while a stray line in the export file or an unconfirmed card proving a reworded export requirement refuses.
+  - **State:** active · **Met:** ✅
+  - **Proof:** test
+  - **Built in:** [`src/ReqTrace/Lock/AcceptScope.cs`](../../src/ReqTrace/Lock/AcceptScope.cs) `ScopeFilter.IsInScope`, [`src/ReqTrace/Cli/TraceApp.cs`](../../src/ReqTrace/Cli/TraceApp.cs) `TraceApp._Accept`
+- **REQ-TRACE-SCOPE-STALE-PROOF** — Scoped `accept` shall refuse with exit 1 and rule `C4` when a scope card proves an out-of-scope requirement whose text is new or changed, leaving the lock unchanged.
+  - **Done when:** `accept --only TEST-A-TWO` on a card proving a reworded out-of-scope requirement exits 1 naming `C4` and both IDs, and leaves `spec/trace.lock` unchanged.
+  - **State:** active · **Met:** ✅
+  - **Proof:** test
+  - **Built in:** [`src/ReqTrace/Lock/AcceptScope.cs`](../../src/ReqTrace/Lock/AcceptScope.cs) `ScopeFilter.FindStaleOutsideProofs`, [`src/ReqTrace/Model/Finding.cs`](../../src/ReqTrace/Model/Finding.cs) `Rules.StaleOutsideProof`
+- **REQ-TRACE-SCOPE-LEFT-OUT** — After writing, scoped `accept` shall print the recorded count, one line per left-out entry with its kind of change, and the count of outside errors, exiting 0.
+  - **Done when:** After scoped `accept`, output lists a left-out changed requirement, a left-out new requirement, a left-out card whose marked tests changed, and the outside error count.
+  - **State:** active · **Met:** ✅
+  - **Proof:** test
+  - **Built in:** [`src/ReqTrace/Lock/AcceptScope.cs`](../../src/ReqTrace/Lock/AcceptScope.cs) `ScopeFilter.CollectLeftOut`, [`src/ReqTrace/Cli/TraceApp.cs`](../../src/ReqTrace/Cli/TraceApp.cs) `TraceApp._Accept`
+- **REQ-TRACE-SCOPE-UNKNOWN** — A malformed or unmatched `--only` value shall exit 2 naming the closest known ID or area and write nothing.
+  - **Done when:** `accept --only REQ-EXPORT-CSV --only REQ-EXPORT-CVS` exits 2, suggests `REQ-EXPORT-CSV`, and leaves `spec/trace.lock` unchanged.
+  - **State:** active · **Met:** ✅
+  - **Proof:** test
+  - **Built in:** [`src/ReqTrace/Lock/AcceptScope.cs`](../../src/ReqTrace/Lock/AcceptScope.cs) `ScopeFilter._ResolveToken`
+- **REQ-TRACE-SCOPE-START** — `accept --only` without an existing `spec/trace.lock` shall exit 2 instructing the caller to run `accept` unscoped first, and create no lock file.
+  - **Done when:** Running `accept --only EXPORT` in a repository without `spec/trace.lock` exits 2 and creates no `spec/trace.lock`.
+  - **State:** active · **Met:** ✅
+  - **Proof:** test
+  - **Built in:** [`src/ReqTrace/Cli/TraceApp.cs`](../../src/ReqTrace/Cli/TraceApp.cs) `TraceApp._Accept`
+- **REQ-TRACE-CLOSED-GAP** — `report` shall list under `Accepted gaps` only gaps that are still open, and `accept` shall drop the stored gap reason of any gap that closed (within scope when scoped).
+  - **Done when:** After adding a card and marked test for an entry that had an accepted gap reason, `report` omits that entry from `Accepted gaps`, and `accept` writes `-` in its lock gap column.
+  - **State:** active · **Met:** ✅
+  - **Proof:** test
+  - **Built in:** [`src/ReqTrace/Output/ReportWriter.cs`](../../src/ReqTrace/Output/ReportWriter.cs) `ReportWriter._AcceptedGaps`, [`src/ReqTrace/Cli/TraceApp.cs`](../../src/ReqTrace/Cli/TraceApp.cs) `TraceApp._GapReason`
+- **REQ-TRACE-PROOF-STATES** — Every accepted entry in `spec/trace.lock` shall carry proof state `planned` (missing card, marker, or test evidence is an expected gap, never an error) or `due` (`L4`, `L6`, and `E1`–`E4` are errors); `accept --planned` shall record `planned`, default `accept` shall record `due`, and legacy v1 locks shall read seamlessly as `due` without breaking pre-existing gaps.
+  - **Done when:** `charts` is accepted with `--planned` and `profiles` is `due` without a test; `check` fails only on the missing `profiles` test, and a repository with a v1 lock passes `check` unchanged.
+  - **State:** active · **Met:** ✅
+  - **Proof:** test
+  - **Built in:** [`src/ReqTrace/Lock/TraceLock.cs`](../../src/ReqTrace/Lock/TraceLock.cs) `TraceLock`, [`src/ReqTrace/Checking/LinkChecker.cs`](../../src/ReqTrace/Checking/LinkChecker.cs) `LinkChecker._GapSeverity`, [`src/ReqTrace/Checking/EvidenceChecker.cs`](../../src/ReqTrace/Checking/EvidenceChecker.cs) `EvidenceChecker.Check`
+- **REQ-TRACE-MARK-DUE** — `reqtrace due --only <ID-or-AREA|@<file>>` shall move accepted `planned` entries in scope to `due` while leaving every other lock line unchanged, refusing when `--only` is missing, no lock exists, or a scope entry is not accepted.
+  - **Done when:** Running `due --only PROFILES` moves `profiles` from `planned` to `due` while `charts` stays `planned`, and `due` without `--only` exits 2.
+  - **State:** active · **Met:** ✅
+  - **Proof:** test
+  - **Built in:** [`src/ReqTrace/Cli/TraceApp.cs`](../../src/ReqTrace/Cli/TraceApp.cs) `TraceApp._Due`, [`src/ReqTrace/Cli/CliOptions.cs`](../../src/ReqTrace/Cli/CliOptions.cs) `CliOptions.TryParse`
+- **REQ-TRACE-SCOPED-CHECK** — `check --only <ID-or-AREA|@<file>>` shall fail with exit 1 only on scope errors (and global ignore / scope-file form / scope-requirement `C3` errors) and print the count of outside errors without failing on them.
+  - **Done when:** With an error in `PROFILES` and none in `CHARTS`, `check --only CHARTS` exits 0 noting 1 outside error while `check --only PROFILES` exits 1.
+  - **State:** active · **Met:** ✅
+  - **Proof:** test
+  - **Built in:** [`src/ReqTrace/Cli/TraceApp.cs`](../../src/ReqTrace/Cli/TraceApp.cs) `TraceApp._Check`, [`src/ReqTrace/Output/FindingWriter.cs`](../../src/ReqTrace/Output/FindingWriter.cs) `FindingWriter.WriteText`
+- **REQ-TRACE-SCOPED-REPORT** — `report --only <ID-or-AREA|@<file>>` shall print per-scope counts of accepted (`planned` and `due`), new, changed, unconfirmed, `Met`, in-scope `errors` (with an `Errors:` section), and open gaps with reasons, alongside filtered report sections.
+  - **Done when:** `report --only PROFILES` prints the scope summary counts and lists only `PROFILES` entries without unrelated areas.
+  - **State:** active · **Met:** ✅
+  - **Proof:** test
+  - **Built in:** [`src/ReqTrace/Output/ReportWriter.cs`](../../src/ReqTrace/Output/ReportWriter.cs) `ReportWriter.WriteReport`, `ReportWriter._WriteScopeSummary`
+- **REQ-TRACE-STATUS** — `reqtrace status [--only <ID-or-AREA|@<file>>]... [--open] [--json]` shall print overall and per-area requirement/card status counts (`active`, `proposed`, `retired`, `planned`, `due`, `unaccepted`, `Met ✅/⬜/❌`, marked cards, errors, open gaps) and list open work grouped by reason in text or versioned JSON without modifying any file.
+  - **Done when:** A person or agent runs `status`, `status --open`, `status --only PROFILES`, and `status --open --json` on a multi-area spec and receives matching counts and open IDs with exit 0.
+  - **State:** active · **Met:** ✅
+  - **Proof:** test
+  - **Built in:** [`src/ReqTrace/Output/StatusWriter.cs`](../../src/ReqTrace/Output/StatusWriter.cs) `StatusWriter.WriteText`, `StatusWriter.WriteJson`, [`src/ReqTrace/Cli/TraceApp.cs`](../../src/ReqTrace/Cli/TraceApp.cs) `TraceApp._Status`
+- **REQ-TRACE-KIT-ONE-SESSION** — The workflow kit shall allow one `spec/`-editing session per working copy and direct parallel work to separate git worktrees with their own tool restore and `evolve/`.
+  - **Done when:** A reviewer finds the one-session rule, `Session:` guard, and worktree steps in `tech-reqtrace.md` and `workflow-evolve.md`.
+  - **State:** active · **Met:** ✅
+  - **Proof:** review — prose instructions verified by the Docs review hunt
+  - **Built in:** [`.github/skills/tech-reqtrace.md`](../../.github/skills/tech-reqtrace.md) `Parallel work`, [`.github/skills/workflow-evolve.md`](../../.github/skills/workflow-evolve.md) `Safety stops`
+- **REQ-TRACE-KIT-LOCK-MERGE** — The workflow kit shall require `check` and `report` after any merge touching `spec/`, define lock-conflict recovery via restoring the target branch lock and re-accepting each packet with `--only`, and forbid hand edits and git `union` merge drivers.
+  - **Done when:** A reviewer finds the post-merge checks, conflict recovery procedure, and merge-driver ban in `tech-reqtrace.md` § Parallel work.
+  - **State:** active · **Met:** ✅
+  - **Proof:** review — prose instructions verified by the Docs review hunt
+  - **Built in:** [`.github/skills/tech-reqtrace.md`](../../.github/skills/tech-reqtrace.md) `Parallel work`
+- **REQ-TRACE-KIT-SCOPED-ACCEPT** — The workflow kit shall require every workflow approval to run `reqtrace accept --only` with only its approved packet IDs, allowing unscoped `accept` only for a repository's first baseline, and requiring ReqTrace `0.3.0` or later.
+  - **Done when:** A reviewer finds scoped `accept` at every approval moment, the widening ban, and the `0.3.0` minimum version in `tech-reqtrace.md` and workflow skills.
+  - **State:** active · **Met:** ✅
+  - **Proof:** review — prose instructions verified by the Docs review hunt
+  - **Built in:** [`.github/skills/tech-reqtrace.md`](../../.github/skills/tech-reqtrace.md) `Accept`, [`.github/skills/workflow-evolve.md`](../../.github/skills/workflow-evolve.md) `Spec Gate`

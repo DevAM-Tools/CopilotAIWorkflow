@@ -22,15 +22,14 @@ Load with `workflow-port-dotnet-rust.md`. Follow these fixed field names for eve
 ```markdown
 # Port Manifest — {Solution} → Rust
 
-**Status:** Draft | Approved
-**Approved by:** {name} · **Amendments:** {BL-* list}
+**Status:** Draft | Approved · **Amendments:** {BL-* list}
 
 ## Scope
 | Assembly | Crate | Tests |
 |----------|-------|-------|
 | {Assembly} | `{crate}` | {TestProject} |
 - **Out:** {excluded assemblies + reason}
-- **Exclusions:** `EX-01` {member/feature} — {reason} — {decider}
+- **Exclusions:** `EX-01` {member/feature} — {reason}
 
 ## Workspace
 - Path: `rust/` · edition 2024 · `rust-version = "1.85"` · resolver 3
@@ -69,7 +68,7 @@ Defaults: `tech-dotnet-rust.md` §2 unless overridden:
 
 ## 3) `port/STATUS.md`
 
-Keep short; read first on resume.
+Keep short; read first on resume. Once a recovered area enters `/evolve`, replace its build status here (and in any project recovery ledger) with a link to its packet in `evolve/state.md` — never keep build status in two files.
 
 ```markdown
 # Port Status

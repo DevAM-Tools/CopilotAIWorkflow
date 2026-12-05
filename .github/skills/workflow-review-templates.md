@@ -1,6 +1,6 @@
 # Review Templates
 
-Load at `workflow-review.md` Stage 5, and from `workflow-dream.md` / `workflow-docs-repair.md` when writing findings. Rules live there.
+Load at `workflow-review.md` Stage 5, and from `workflow-docs-repair.md` when writing findings. Rules live there.
 
 ## Shared Block (every finding)
 

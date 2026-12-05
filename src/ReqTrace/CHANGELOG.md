@@ -3,6 +3,22 @@
 All notable changes to the **ReqTrace** dotnet tool are documented here.
 Repository-wide and agent-workflow notes live in the root [CHANGELOG.md](../../CHANGELOG.md).
 
+## 0.3.0
+
+### New
+
+- **Scoped `--only <ID-or-AREA|@<file>>` (repeatable)** across `accept`, `due`, `check`, and `report`. Accepts exact entry IDs (`REQ-…`/`TEST-…`), exact area tokens (`EXPORT`), or `@<file>` ID lists (one selector per line; blank lines and `#` comments ignored).
+- **Scoped `accept`:** records only entries in scope while keeping every other line in `spec/trace.lock` unchanged and adding no line for unaccepted outside drafts. Only scope errors, `C3` on cards proving a scope requirement, unreadable lines in scope files, and `L7` block. Prints the recorded count, every left-out entry with its kind of change, and the outside error count.
+- **Rule `C4`:** scoped `check --only`, `report --only`, and `accept --only` report (and refuse with exit `1`) when an in-scope card proves an out-of-scope requirement whose text is new or changed.
+- **Proof states (`planned` vs `due`) and `reqtrace due`:** `spec/trace.lock` (`v2`, backward-compatible with `v1`) records each accepted entry as `planned` (`accept --planned`; missing cards, markers, and `E1`–`E3` are expected open gaps, never errors) or `due` (`L4`, `L6`, `E1`–`E4` are errors). `reqtrace due --only …` moves accepted `planned` entries to `due` when build starts; promoting an unclosed `planned` gap via `accept` without `--allow-gap` is refused.
+- **Scoped `check` and `report`:** `check --only` fails only on scope errors, prints the outside error count (and emits `isScoped`/`outsideErrors` in `--json`), and `report --only` prints an `Errors:` section plus per-scope counts (accepted `planned`/`due`, new, changed, unconfirmed, `Met`, errors, open gaps with reasons) alongside filtered sections.
+- **Inventory & progress view (`reqtrace status`):** `status [--only <ID-or-AREA|@<file>>]... [--open] [--json]` prints overall and per-area requirement/card status counts (`active`, `proposed`, `retired`, `planned`, `due`, `unaccepted`, `Met ✅/⬜/❌`, marked cards, errors, open gaps) plus grouped open/to-do IDs (`Unaccepted`, `Planned`, `Missing card [L4]`, `Missing marker [L6]`, `Unverified [Met ⬜]`, `Failed [Met ❌]`, `Unconfirmed [C3]`) in text or versioned JSON (`schemaVersion: 1`) without modifying any file.
+
+### Changed
+
+- **Closed-gap cleanup:** `report` lists under `Accepted gaps` only gaps that are still open, and `accept` drops the stored gap reason of any gap that closed.
+- **Seamless `v1` lock compatibility:** existing 8-column `v1` lock files from `0.1.0`/`0.2.0` read as `due` without turning pre-existing gaps into errors, and preserve pre-existing open gaps when upgraded to `v2`.
+
 ## 0.2.0
 
 ### New

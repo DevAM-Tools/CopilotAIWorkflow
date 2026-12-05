@@ -19,13 +19,15 @@ internal enum Severity
 /// <param name="Line">One-based line number; 0 when the finding concerns a whole entry or file.</param>
 /// <param name="Message">What is wrong, naming the concrete ID or line.</param>
 /// <param name="Fix">What to do.</param>
+/// <param name="Subject">Concrete entry ID or token the finding targets; empty for whole-file form findings.</param>
 internal readonly record struct Finding(
     string Rule,
     Severity Severity,
     string File,
     int Line,
     string Message,
-    string Fix);
+    string Fix,
+    string Subject = "");
 
 /// <summary>One rule: how its message and fix are worded.</summary>
 /// <param name="Id">Rule identifier.</param>
@@ -85,6 +87,9 @@ internal static class Rules
 
     /// <summary>A card proves a requirement that changed and was not confirmed.</summary>
     public const string Unconfirmed = "C3";
+
+    /// <summary>A scope card proves an out-of-scope requirement whose text is new or changed.</summary>
+    public const string StaleOutsideProof = "C4";
 
     /// <summary>A ticked requirement's test is missing from the results.</summary>
     public const string NotRun = "E1";
@@ -163,7 +168,14 @@ internal static class Rules
         new(
             Unconfirmed,
             static (subject, detail) => Invariant($"{subject} proves {detail}, which changed. Not confirmed yet."),
-            static (subject, _) => Invariant($"Check that it still proves it, then run: reqtrace confirm {subject} --note \"what you checked\"")),
+            static (subject, _) => Invariant(
+                $"Check that it still proves it, then run: reqtrace confirm {subject} --note \"what you checked\"")),
+        new(
+            StaleOutsideProof,
+            static (subject, detail) => Invariant(
+                $"{subject} proves out-of-scope {detail}, whose text is new or changed."),
+            static (_, detail) => Invariant(
+                $"Include {detail} in --only after human approval, or revert the unapproved edit.")),
         new(
             NotRun,
             static (subject, detail) => Invariant($"{subject} is ticked as met, but {detail} is not in the results."),
@@ -182,6 +194,15 @@ internal static class Rules
             static (_, _) => "Rename one of the methods."),
     ];
 
+    /// <summary>Returns whether a rule represents a missing-proof gap (L4 or L6).</summary>
+    /// <param name="rule">The rule identifier.</param>
+    /// <returns><see langword="true"/> for <see cref="NoCard"/> and <see cref="NoMarker"/>.</returns>
+    public static bool IsGap(string rule)
+    {
+        return string.Equals(rule, NoCard, StringComparison.Ordinal)
+            || string.Equals(rule, NoMarker, StringComparison.Ordinal);
+    }
+
     /// <summary>Creates a finding from the rule table.</summary>
     /// <param name="ruleId">A rule identifier of this class.</param>
     /// <param name="severity">Whether the finding fails the run.</param>
@@ -199,7 +220,14 @@ internal static class Rules
             RuleTemplate rule = All[index];
             if (string.Equals(rule.Id, ruleId, StringComparison.Ordinal))
             {
-                return new(ruleId, severity, file, line, rule.Message(subject, detail), rule.Fix(subject, detail));
+                return new(
+                    ruleId,
+                    severity,
+                    file,
+                    line,
+                    rule.Message(subject, detail),
+                    rule.Fix(subject, detail),
+                    subject);
             }
         }
 

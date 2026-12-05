@@ -10,7 +10,7 @@ Load on `/docs-repair`. Load now: `tech-docs.md`, `tech-docs-templates.md`, plus
 - Fix doc-side drift here; hand code-side drift as review findings to `workflow-implement.md` (behavior edits need tests and review).
 - Write only source-backed facts; never invent motivation (`why-unknown` card when non-obvious).
 - Keep state in the git-ignored ledger (`docs-repair/<slug>.md`) so runs resume; move every durable answer, domain fact, or decision to its home (`docs/domain/`, `docs/decisions/`, `docs/architecture.md`) when applied (Section 4.6).
-- Scope: docs vs code (requirements, test content, trace → `/dream`).
+- Scope: docs vs code (requirements, test content, and trace → `reqtrace` and `/review` **Trace**).
 - Evidence tools (Section 4.11, git read-only): `git log -S`, `git log --follow`, `git blame`, `git show`.
 
 ## 2) Phases

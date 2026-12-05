@@ -11,11 +11,17 @@ internal static class EvidenceChecker
     /// <summary>Adds evidence findings.</summary>
     /// <param name="root">Repository root.</param>
     /// <param name="snapshot">What was read.</param>
+    /// <param name="accepted">Accepted lock state, or null; planned entries report E1–E3 as expected open gaps.</param>
     /// <param name="resultsPath">Result file or folder.</param>
     /// <param name="findings">Receives the findings.</param>
     /// <exception cref="IOException">The results cannot be read.</exception>
     /// <exception cref="InvalidDataException">The results are malformed.</exception>
-    public static void Check(string root, TraceSnapshot snapshot, string resultsPath, List<Finding> findings)
+    public static void Check(
+        string root,
+        TraceSnapshot snapshot,
+        Dictionary<string, LockEntry>? accepted,
+        string resultsPath,
+        List<Finding> findings)
     {
         Dictionary<string, (bool Passed, DateTime Written)> outcomes = TrxReader.ReadAll(resultsPath);
 
@@ -38,11 +44,17 @@ internal static class EvidenceChecker
                 continue;
             }
 
+            Severity evidenceSeverity = accepted is not null
+                && accepted.TryGetValue(requirement.Id, out LockEntry? entry)
+                && entry.ProofState == ProofState.Planned
+                ? Severity.OpenGap
+                : Severity.Error;
+
             foreach (TestCard card in snapshot.Cards)
             {
                 if (card.State != EntryState.Retired && _Proves(card, requirement.Id))
                 {
-                    _CheckCard(root, snapshot, requirement, card, outcomes, ambiguous, findings);
+                    _CheckCard(root, snapshot, requirement, card, evidenceSeverity, outcomes, ambiguous, findings);
                 }
             }
         }
@@ -53,6 +65,7 @@ internal static class EvidenceChecker
     /// <param name="snapshot">What was read.</param>
     /// <param name="requirement">The ticked requirement.</param>
     /// <param name="card">A card proving it.</param>
+    /// <param name="evidenceSeverity">Severity for E1–E3 findings (open gap when planned, error when due).</param>
     /// <param name="outcomes">Outcomes per method.</param>
     /// <param name="ambiguous">Methods marked in two files.</param>
     /// <param name="findings">Receives findings.</param>
@@ -61,6 +74,7 @@ internal static class EvidenceChecker
         TraceSnapshot snapshot,
         Requirement requirement,
         TestCard card,
+        Severity evidenceSeverity,
         Dictionary<string, (bool Passed, DateTime Written)> outcomes,
         HashSet<string> ambiguous,
         List<Finding> findings)
@@ -80,15 +94,18 @@ internal static class EvidenceChecker
             }
             else if (!outcomes.TryGetValue(method, out (bool Passed, DateTime Written) outcome))
             {
-                findings.Add(Rules.Create(Rules.NotRun, Severity.Error, _ResultsLabel, 0, requirement.Id, method));
+                findings.Add(
+                    Rules.Create(Rules.NotRun, evidenceSeverity, _ResultsLabel, 0, requirement.Id, method));
             }
             else if (File.GetLastWriteTimeUtc(Path.Join(root, marker.File)) > outcome.Written)
             {
-                findings.Add(Rules.Create(Rules.Stale, Severity.Error, marker.File, marker.Line, method, string.Empty));
+                findings.Add(
+                    Rules.Create(Rules.Stale, evidenceSeverity, marker.File, marker.Line, method, string.Empty));
             }
             else if (!outcome.Passed)
             {
-                findings.Add(Rules.Create(Rules.Failed, Severity.Error, _ResultsLabel, 0, requirement.Id, method));
+                findings.Add(
+                    Rules.Create(Rules.Failed, evidenceSeverity, _ResultsLabel, 0, requirement.Id, method));
             }
         }
     }

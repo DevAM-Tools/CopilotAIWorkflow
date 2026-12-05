@@ -11,8 +11,8 @@ and requirement traceability.
 [![InvariantStringHelper](https://img.shields.io/nuget/v/InvariantStringHelper)](https://www.nuget.org/packages/InvariantStringHelper/)
 [![ReqTrace](https://img.shields.io/nuget/v/ReqTrace)](https://www.nuget.org/packages/ReqTrace/)
 
-**Current packages** — **CSharpStyleChecker** 3.1.0 (built-in `CSC001` line-length formatter via `dotnet format analyzers`) · **ReqTrace** 0.2.0
-(`reqtrace syntax` prints the spec form and fixes quote it) · **ExitPointGaps** 1.1.2 (package cleanup) ·
+**Current packages** — **CSharpStyleChecker** 3.1.0 (built-in `CSC001` line-length formatter via `dotnet format analyzers`) · **ReqTrace** 0.3.0
+(scoped `--only`, `planned`/`due` proof states, `reqtrace due`, `reqtrace status`, rule `C4`, closed-gap cleanup) · **ExitPointGaps** 1.1.2 (package cleanup) ·
 **InvariantStringHelper** 1.0.0.
 Each package releases on its own. See the [CSharpStyleChecker](src/CSharpStyleChecker/CHANGELOG.md),
 [ReqTrace](src/ReqTrace/CHANGELOG.md), [ExitPointGaps](src/ExitPointGaps/CHANGELOG.md), and
@@ -84,12 +84,12 @@ CLI options: [ExitPointGaps](#exitpointgaps).
 
 ## NuGet packages
 
-| Package | Consumer TFM | Usage | Role |
-|---------|--------------|-------|------|
-| [CSharpStyleChecker](https://www.nuget.org/packages/CSharpStyleChecker/) | `netstandard2.0`+ (SDK-style) | `PackageReference` | Roslyn style analyzer (CSC001–CSC009) and `CSC001` formatter; bundles `CSharpStyleChecker.CodeFixes` and `ExitPoints` |
-| [InvariantStringHelper](https://www.nuget.org/packages/InvariantStringHelper/) | `net6.0`+ | `PackageReference` | `Invariant($"…")`: invariant-culture interpolation that allocates only the result |
-| [ExitPointGaps](https://www.nuget.org/packages/ExitPointGaps/) | N/A (CLI) | Local `dotnet tool install` | `dotnet tool run exitpointgaps` — lists exit-point gaps |
-| [ReqTrace](https://www.nuget.org/packages/ReqTrace/) | N/A (CLI, any project language) | Local `dotnet tool install` | `dotnet tool run reqtrace check` — checks that each requirement reaches a passing test ([setup and use in the workflows](.github/skills/tech-reqtrace.md), [reference](docs/agents.md)) |
+| Package | Version & Downloads | Usage | Role |
+|---------|---------------------|-------|------|
+| [CSharpStyleChecker](https://www.nuget.org/packages/CSharpStyleChecker/) | [![Version](https://img.shields.io/nuget/v/CSharpStyleChecker)](https://www.nuget.org/packages/CSharpStyleChecker/) [![Downloads](https://img.shields.io/nuget/dt/CSharpStyleChecker)](https://www.nuget.org/packages/CSharpStyleChecker/) | `PackageReference` (`netstandard2.0`+) | Roslyn style analyzer (CSC001–CSC009) and `CSC001` formatter; bundles `CSharpStyleChecker.CodeFixes` and `ExitPoints` |
+| [InvariantStringHelper](https://www.nuget.org/packages/InvariantStringHelper/) | [![Version](https://img.shields.io/nuget/v/InvariantStringHelper)](https://www.nuget.org/packages/InvariantStringHelper/) [![Downloads](https://img.shields.io/nuget/dt/InvariantStringHelper)](https://www.nuget.org/packages/InvariantStringHelper/) | `PackageReference` (`net6.0`+) | `Invariant($"…")`: invariant-culture interpolation that allocates only the result |
+| [ExitPointGaps](https://www.nuget.org/packages/ExitPointGaps/) | [![Version](https://img.shields.io/nuget/v/ExitPointGaps)](https://www.nuget.org/packages/ExitPointGaps/) [![Downloads](https://img.shields.io/nuget/dt/ExitPointGaps)](https://www.nuget.org/packages/ExitPointGaps/) | Local `dotnet tool install` | `dotnet tool run exitpointgaps` — lists exit-point gaps |
+| [ReqTrace](https://www.nuget.org/packages/ReqTrace/) | [![Version](https://img.shields.io/nuget/v/ReqTrace)](https://www.nuget.org/packages/ReqTrace/) [![Downloads](https://img.shields.io/nuget/dt/ReqTrace)](https://www.nuget.org/packages/ReqTrace/) | Local `dotnet tool install` (any project language) | `dotnet tool run reqtrace check` / `status` — checks requirement-to-test trace and open work ([setup](.github/skills/tech-reqtrace.md), [reference](docs/agents.md)) |
 
 `CSharpStyleChecker.CodeFixes` and `ExitPoints` are not published separately; both are included in **CSharpStyleChecker**.
 
@@ -109,11 +109,11 @@ Each package releases on its own version line, packs alone (`dotnet pack src/{Pr
 
 Default chat behavior is fast but inconsistent across sessions. This setup enforces deterministic, auditable agent behavior.
 
-- Requirements-driven development: `/evolve` takes what the software must do and specifies, plans, builds, tests, verifies, and documents it. A person acts at three gates only, and receives short packets ranked by where attention pays off ([decision record](docs/decisions/requirements-driven-loop.md)).
+- Requirements-driven development: `/evolve` takes what the software must do and specifies, plans, builds, tests, verifies, and documents it across multiple feature packets. A person acts only at speaking gates (**Spec Gate**, **Decision Gate**, **Release Gate**, **Commit Stop**), receiving plain-language, slice-grouped packets ([decision record](docs/decisions/evolve-packets-and-gates.md)).
 - Agents decide details themselves and ask only about decisions that change a requirement, public API, format, security posture, limit, dependency, or architecture boundary; other work continues meanwhile (`copilot-instructions.md` Section 4.16).
-- Requirements and test content live in a tracked `spec/` with stable IDs. `/dream` consolidates domain knowledge and repairs the trace between requirements, tests, and code.
+- Requirements and test content live in a tracked `spec/` with stable IDs. `reqtrace` verifies the trace and reports open work (`reqtrace status`), while `/evolve` Stage 5 and `/review` keep domain pages and docs aligned.
 - Used alone, `/implement` still requires an approved plan.
-- Explicit phases: evolve, requirements, plan, implement, review, dream, council, commit-message, illustrate, docs-repair, port-dotnet-rust, port-dotnet-rust-loop.
+- Explicit phases: evolve, requirements, plan, implement, review, council, commit-message, illustrate, docs-repair, port-dotnet-rust, port-dotnet-rust-loop.
 - Docs move with code: a small doc set (README, architecture with a one-screen Overview, concepts, domain, decision records); agents read in tiers before acting, so context stays small; the architecture is a contract; learned knowledge lands in its home in the same run; contract doc comments on every item with Related links by meaning or dependency (never usages); an Impact search before edits and a Sync check before anything is done ([`tech-docs.md`](.github/skills/tech-docs.md)).
 - Every editing run ends with the same run report, also when it stops early: what is **not done** comes first, then decisions, problems, and deviations. Questions carry context and always allow a free-text answer ([`tech-reporting.md`](.github/skills/tech-reporting.md)).
 - APIs cannot be used wrongly by accident and do not drift apart: misuse-prone shapes and state-dependent members are removed or justified, a new parallel path for an existing task is weighed in planning, and reviews find misuse-prone, redundant, or inconsistent APIs in existing code too (`copilot-instructions.md` Section 4.12).
@@ -131,10 +131,9 @@ Default chat behavior is fast but inconsistent across sessions. This setup enfor
 | `custom_instructions.md` | Optional overlay at repo root — extra instructions to follow when the file exists |
 | [`.github/skills/workflow-*.md`](.github/skills/) | **SSOT** — workflow stages (loaded on `/plan`, `/implement`, `/requirements`, …) |
 | [`.github/skills/tech-*.md`](.github/skills/) | **SSOT** — technology rules (loaded on scope trigger) |
-| [`.github/prompts/`](.github/prompts/) | GitHub Copilot entry points (~10 lines); no stage duplication |
 | [`.cursor/rules/copilot-ai-workflow.mdc`](.cursor/rules/copilot-ai-workflow.mdc) | Cursor always-on bootstrap (pointers only) |
-| [`.cursor/commands/`](.cursor/commands/) | Cursor slash commands (`/evolve`, `/dream`, `/requirements`, `/plan`, `/implement`, `/review`, `/council`, `/commit-message`, `/illustrate`, `/docs-repair`, `/port-dotnet-rust`, `/port-dotnet-rust-loop`) |
-| [`.claude/skills/`](.claude/skills/) | Per-skill pointers for Claude Code, Cursor, GitHub Copilot in VS Code, and Google Antigravity |
+| [`.cursor/commands/`](.cursor/commands/) | Cursor slash commands (`/evolve`, `/requirements`, `/plan`, `/implement`, `/review`, `/council`, `/commit-message`, `/illustrate`, `/docs-repair`, `/port-dotnet-rust`, `/port-dotnet-rust-loop`) |
+| [`.claude/skills/`](.claude/skills/) | Per-skill Agent Skill pointers for Claude Code, Cursor, GitHub Copilot in VS Code, and Google Antigravity |
 | [`.agents/skills/`](.agents/skills/) | Shared workflow and technology skill entry for Codex |
 | [`.agents/skills.json`](.agents/skills.json) | Google Antigravity skill manifest: adds `.claude/skills/` |
 | [`.agents/rules/copilot-ai-workflow.md`](.agents/rules/copilot-ai-workflow.md) | Google Antigravity always-on bootstrap (pointers only; tool mapping) |
@@ -156,7 +155,7 @@ reference those files by path.
 | Workflow stages and gates | `.github/skills/workflow-*.md` |
 | Build, CPM, dependencies | `.github/skills/tech-solution.md` |
 | C# / Rust / Python / tests / Blazor / SourceGen | respective `.github/skills/tech-*.md` |
-| Copilot user entry | `.github/prompts/` |
+| Copilot user entry | `.github/copilot-instructions.md`, `.claude/skills/` |
 | Cursor user entry | `.cursor/commands/` |
 | Claude Code user entry | `CLAUDE.md`, `/workflow-*` skills |
 | Codex user entry | [`AGENTS.md`](AGENTS.md), [`$repo-workflow`](.agents/skills/repo-workflow/SKILL.md) |
@@ -202,18 +201,17 @@ The same holds for the Google Antigravity rule [`.agents/rules/copilot-ai-workfl
 | `tech-dotnet-rust.md` | .NET → Rust port, `port/**` — Idiom Map, ownership, `Text`, optimizations |
 | `tech-docs.md` | Code, comments, or docs in scope (every plan, implement, review) — doc set with README and architecture required, reading tiers, architecture as contract, required architecture diagrams, no ASCII diagrams, doc-comment contract, Related and `Sync:` references, comment tags, large-file sections, Impact search, Sync check |
 | `tech-docs-templates.md` | Creating or restructuring a project doc; `/docs-repair` — README, architecture with its required component and flow diagrams, concepts, domain, decision record, guide; before drawing a diagram — SVG by default, Mermaid only for a small straight chain, when a plan or review earns a picture, SVG form, animation |
-| `tech-spec.md` | Requirements, plan, implement, review, evolve, dream; `spec/**`, `docs/domain/**` — living spec format, stable IDs, trace, integrity checks, domain knowledge |
-| `tech-reqtrace.md` | Requirements, plan, implement, review, evolve, dream; `spec/trace.lock`, `.config/dotnet-tools.json` — setting up and calling `reqtrace`: which command at which moment, what to do per finding |
-| `tech-reporting.md` | Before a blocker, decision card, Spec delta, briefing, progress note, or run report — reader-first forms and length budgets |
+| `tech-spec.md` | Requirements, plan, implement, review, evolve; `spec/**`, `docs/domain/**` — living spec format, stable IDs, trace, integrity checks, domain knowledge |
+| `tech-reqtrace.md` | Requirements, plan, implement, review, evolve; `spec/trace.lock`, `.config/dotnet-tools.json` — setting up and calling `reqtrace` (`--only`, `planned`/`due` proof states, `due`, `status`, rule `C4`, parallel work, and lock-conflict recovery) |
+| `tech-reporting.md` | Before a blocker, decision card, Spec delta, briefing, progress note, or run report — outsider-perspective forms, slice-grouped deltas, consequences, and length budgets |
 | `tech-agent-access.md` | An application's UI features, CLI, REST, MCP, or library API — how agents use the product |
 | `tech-sweep.md` | `/plan`, `/review`, `/council` — the five named views |
 | `tech-limits.md` | A trust-boundary limit in scope (plan, review) — principles, mechanism, project decisions, audit and register, reference implementations |
-| `tech-instructions.md` | Instructions, skills, prompts, or pointer files in scope — authoring rules, the four doc mechanisms of a new language skill, compaction without loss, workflow-kit change coupling |
+| `tech-instructions.md` | Instructions, skills, or pointer files in scope — authoring rules, the four doc mechanisms of a new language skill, compaction without loss, workflow-kit change coupling |
 | `workflow-docs-repair.md` | `/docs-repair`; realign docs with code in an existing project; decision cards; resumable ledger |
 | `workflow-port-dotnet-rust.md`, `workflow-port-dotnet-rust-books.md` | `/port-dotnet-rust`; intake, alignment into `port/MANIFEST.md`, closing audit; books templates |
 | `workflow-port-dotnet-rust-loop.md` | `/port-dotnet-rust-loop`; autonomous unit loop with balanced books |
-| `workflow-evolve.md` | `/evolve`; continuous requirements-driven development with three human gates |
-| `workflow-dream.md` | `/dream`; consolidate and repair domain knowledge, requirements, test content, and the trace |
+| `workflow-evolve.md`, `workflow-evolve-templates.md` | `/evolve`, `/evolve <packet>`, `/evolve status`; multi-feature packets, Spec/Decision/Release Gates, Commit Stop, safety stops, cross-repo deps; templates load on state/status/stop writing |
 | `workflow-requirements.md` | `/requirements`; atomic `REQ-<AREA>-<TOPIC>` entries in `spec/`; also before `/plan` when none exist |
 | `workflow-plan.md`, `workflow-plan-templates.md` | `/plan`; the templates load at the writing stage |
 | `workflow-implement.md` | `/implement`; docs per step; briefing; Closing Review |
@@ -234,10 +232,14 @@ counts here.
 
 ## Workflow overview
 
-Stages live in workflow skills only. Prompts do not repeat them.
+Stages live in workflow skills only. Pointer files do not repeat them.
 
-- **Evolve:** `workflow-evolve.md` — dictated input → Spec delta → **Gate A** → one slice at a time: plan, tests first, implement with a per-step mini review (`Step check` on all new/modified files + interaction surface for both Size M and L), prove as a user → Heal → **Gate B**. Decisions wait as cards (**Gate E**) while other work continues. The Spec delta also shows the planned components, who may call whom, and a component diagram; Gate A approves them, each slice writes them into `docs/architecture.md`, and the briefing at Gate B shows the diagram after the batch ([decision record](docs/decisions/evolve-architecture-gate.md)). Work is sized S, M, or L. After each step a three-line progress note in chat, starting with `▶`, says what was just finished and proved, what is left, what comes next, and when you are needed; the status of every slice follows at slice closes and gates. State, finished slices included, resumes from `evolve/state.md`. On request (`/evolve all`), it builds every slice in one run and stops only at Gate A and one final Gate B. Where the tool can start a subagent on another model, a cheaper Builder writes each plan step's tests and code, and the session model checks it ([decision record](docs/decisions/evolve-builder.md))
-- **Dream:** `workflow-dream.md` — folds accumulated knowledge back into one consistent state: integrity checks, domain inbox and pages, requirements, test content, trace, docs. `touched` after each slice, `full` on request. Never changes production code
+### `/evolve` at a glance
+
+![Evolve workflow packet states and speaking human stops](docs/images/evolve-flow.svg)
+Mirrors: [`.github/skills/workflow-evolve.md`](.github/skills/workflow-evolve.md) · Full user guide: [docs/guides/evolve-workflow.md](docs/guides/evolve-workflow.md).
+
+- **Evolve:** `workflow-evolve.md` — manages multiple feature packets in one repository via a **Packet table** in `evolve/state.md`, per-packet `evolve/<packet>/` folders (deleted after all slices are `committed`), persistent `evolve/handoffs/`, and read-only `/evolve status` on one screen. Dictated input → plain-language, slice-grouped Spec delta → **Spec Gate** (records requirements as `planned`, or splits packets above ~15 requirements) → one slice at a time (per-slice `planned → due`, plan, tests first, implement with per-step `Step check` and ≤ 2 Closing Review iterations, prove as a user, capture any discovered emergent behavior as proposed requirements) → Close slice (domain inbox + history hygiene) → **Release Gate** (briefing + `include`/`omit` discovered items; blocks on provisional decisions) → **Commit Stop** (clean-state checks, `evolve/<packet>/commit_message.md` + `commit_paths.txt`, waits for `committed [<packet>]`). Open questions wait at **Decision Gate**; mid-build or parallel-session dictation drops verbatim into `evolve/inbox/<slug>.md`; `Session:` guards against concurrent sessions; `Depends on` supports read-only `<repo-path>#<packet>` cross-repo dependencies and inbox-format handoffs ([guide](docs/guides/evolve-workflow.md), [decision record](docs/decisions/evolve-packets-and-gates.md)). Where the tool supports subagents, a cheaper Builder writes step tests/code and the Lead verifies each handoff ([decision record](docs/decisions/evolve-builder.md))
 - **Requirements:** `workflow-requirements.md` — atomic, contradiction-free requirements (`REQ-<AREA>-<TOPIC>`) kept in `spec/`, checked against the existing spec; Full or Delta mode; context prose has no IDs; skip reinventing when the user already supplied them; a Spec council hunts gaps before you approve ([decision record](docs/decisions/spec-council.md))
 - **Plan:** `workflow-plan.md` — Interactive, or Autonomous inside `/evolve`; attached docs, sweep, Grill Me on Decision-class points only, locked `How` + Before/After, schematic API and interface snippets immediately before the steps, links to requirements and `TEST-<AREA>-<TOPIC>` cards, step Experience/Acceptance, an **Expected Experience** section right after Step Overview, an Impact search and a required `Docs` field per step, then a requirements walk **and** a conversation walk, Requirements-fit
 - **Implement:** `workflow-implement.md` — read the plan in full, execute steps
@@ -279,7 +281,7 @@ Cursor picks up the workflow automatically when this repo (or a copy) is open:
 | Mechanism | How to use |
 |-----------|------------|
 | Always-on rule | `.cursor/rules/copilot-ai-workflow.mdc` loads on every session |
-| Slash commands | Type `/evolve`, `/dream`, `/requirements`, `/plan`, `/implement`, `/review`, `/council`, `/commit-message`, `/illustrate`, `/docs-repair`, `/port-dotnet-rust`, or `/port-dotnet-rust-loop` in chat |
+| Slash commands | Type `/evolve`, `/requirements`, `/plan`, `/implement`, `/review`, `/council`, `/commit-message`, `/illustrate`, `/docs-repair`, `/port-dotnet-rust`, or `/port-dotnet-rust-loop` in chat |
 | Agent skills | Cursor loads `.claude/skills/` for compatibility; each points to `.github/skills/` SSOT. Do not add `.cursor/skills/` — Cursor would list every skill twice |
 | `AGENTS.md` | Overview and SSOT map for any agent reading project instructions |
 
@@ -300,7 +302,7 @@ Natural-language triggers (`plan this feature`, `capture requirements`, `review 
 
 ## GitHub Copilot usage
 
-Custom prompts in [`.github/prompts/`](.github/prompts/) mirror [`.cursor/commands/`](.cursor/commands/) — same three-line body, different tool format. VS Code also loads the skill pointers from `.claude/skills/`.
+GitHub Copilot in VS Code loads [`.github/copilot-instructions.md`](.github/copilot-instructions.md) automatically and discovers the standardized Agent Skills in [`.claude/skills/`](.claude/skills/) (`/workflow-evolve`, `/workflow-plan`, `/workflow-review`, … or natural-language triggers). Legacy `.github/prompts/*.prompt.md` files were removed to avoid VS Code's prompt-migration banner and duplicate triggers.
 
 ---
 
@@ -345,7 +347,7 @@ same paths in the destination repository. Then add the entry points for the tool
 | Tool | Entry points |
 |------|--------------|
 | Codex | Copy the [`repo-workflow` skill folder](.agents/skills/repo-workflow/) into `.agents/skills/`. Add the opening instructions from [`AGENTS.md`](AGENTS.md) to the destination's root `AGENTS.md`. |
-| GitHub Copilot | Copy [`.github/prompts/`](.github/prompts/) for workflow prompts and [`.claude/skills/`](.claude/skills/) for skill discovery as described above. |
+| GitHub Copilot | Copy [`.claude/skills/`](.claude/skills/) for standardized Agent Skill discovery (GitHub Copilot loads `.github/copilot-instructions.md` and `.claude/skills/` natively without `.github/prompts/`). |
 | Cursor | Copy [`.cursor/`](.cursor/) and [`.claude/skills/`](.claude/skills/). |
 | Claude Code | Copy [`.claude/skills/`](.claude/skills/) and merge the [`CLAUDE.md`](CLAUDE.md) bootstrap into the destination's root `CLAUDE.md`. |
 | Google Antigravity | Copy [`.claude/skills/`](.claude/skills/), [`.agents/skills.json`](.agents/skills.json), and [`.agents/rules/`](.agents/rules/). `.agents/rules/copilot-ai-workflow.md` bootstraps on its own without `AGENTS.md`. Merge an existing `.agents/skills.json` by adding the `.claude/skills` entry. |
@@ -355,11 +357,15 @@ repository.
 
 Keep the destination's project instructions, documentation, copyright, and license files. Put additional project rules
 in the optional root `custom_instructions.md`.
-Add the canonical ignore rules from [`.github/skills/tech-docs-templates.md` § `.gitignore`](.github/skills/tech-docs-templates.md#gitignore)
-to the destination's `.gitignore` so ephemeral workflow artifacts (`plans/`, `reviews/`, `councils/`, `illustrations/`,
-`docs-repair/`, `evolve/`, `commit_message.md`) stay local, and uncomment the optional block if the repository is a
-public clean-room repo that keeps AI/ReqTrace tooling local ([decision record](docs/decisions/public-repo-hygiene.md)).
-Open the destination repository root in the intended tool and verify that its entry point reaches the copied instructions.
+
+### Update and adoption steps
+
+1. **Copy kit files per tool** using the table above, preserving the `.github/` paths. List any files present in the destination repository under `.github/skills/`, `.claude/skills/`, `.cursor/`, or `.agents/` that are absent from the kit — **never delete them automatically** (remove legacy `.github/prompts/` files only if you want to retire VS Code's prompt-migration prompt).
+2. **Move legacy workflow state:** if `spec/state.md` or `spec/open.md` exist in the destination repository, move their content into `evolve/` (`evolve/state.md`, `evolve/open.md`) and remove the legacy files from git.
+3. **Add `.gitignore` rules:** add the canonical ignore rules from [`.github/skills/tech-docs-templates.md` § `.gitignore`](.github/skills/tech-docs-templates.md#gitignore) so ephemeral workflow artifacts (`plans/`, `reviews/`, `councils/`, `illustrations/`, `docs-repair/`, `evolve/`, `commit_message.md`) stay local, and uncomment the optional block for a public clean-room repo that keeps AI/ReqTrace tooling local ([decision record](docs/decisions/public-repo-hygiene.md)).
+4. **Set ReqTrace to `0.3.0`:** run `dotnet tool install ReqTrace --version 0.3.0` (or `dotnet tool update ReqTrace --version 0.3.0` if already listed in `.config/dotnet-tools.json`).
+5. **Record the first baseline per area:** run `dotnet tool run reqtrace accept --planned` to record committed specs as planned, then run `dotnet tool run reqtrace due --only <AREA>` for each area that is already built or under active build.
+6. **Verify:** open the destination repository root in the intended tool and confirm its entry point reaches `.github/copilot-instructions.md`.
 
 ---
 

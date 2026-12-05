@@ -19,6 +19,6 @@ Read and apply [`.github/copilot-instructions.md`](.github/copilot-instructions.
 - **Google Antigravity:** loads this file + [`.agents/rules/copilot-ai-workflow.md`](.agents/rules/copilot-ai-workflow.md); [`.agents/skills.json`](.agents/skills.json) adds `.claude/skills/`.
 - **Claude Code:** [`CLAUDE.md`](CLAUDE.md) imports `.github/copilot-instructions.md`.
 - **Cursor:** [`.cursor/rules/copilot-ai-workflow.mdc`](.cursor/rules/copilot-ai-workflow.mdc) + [`.cursor/commands/`](.cursor/commands/).
-- **GitHub Copilot:** `.github/copilot-instructions.md` + [`.github/prompts/`](.github/prompts/).
+- **GitHub Copilot:** `.github/copilot-instructions.md` + [`.claude/skills/`](.claude/skills/).
 
 Usage per tool: [`README.md`](README.md). Update rules in `.github/` only.

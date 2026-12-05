@@ -6,7 +6,7 @@ Load on `/commit-message`, `/commit_message`, or a commit-message request for a 
 
 **Boundaries:**
 - Skip Tech Load; never edit production code.
-- Overwrite `commit_message.md` at repo root (user path overrides); edit `CHANGELOG.md` only in Stage 5.
+- Overwrite `commit_message.md` at repo root (user path overrides; under `/evolve` Commit Stop write `evolve/<packet>/commit_message.md` and mirror to root `commit_message.md` only when one packet is `accepted`); edit `CHANGELOG.md` only in Stage 5.
 - Keep git read-only (Section 4.11): never stage, commit, or push.
 - ❗ Rewrite any slogan: if a reader cannot tell what to type, call, or expect, the message is incomplete.
 
@@ -34,13 +34,13 @@ Follow this skill's shape; never mimic existing repo commit messages.
 
 ## Stage 3 — Grill Me
 
-Ask all unresolved ambiguities in one round using Section 4.16 form (`**Source:** Commit-message`); never re-ask or guess. Trigger when scope/evidence/purpose/type is unclear (never default to `chore`), multiple types or unrelated themes mix, audience or breaking status is unclear, or changelog need is unclear (skip changelog ask if user said "release" or "no changelog").
+Ask all unresolved ambiguities in one round using Section 4.16 form (`**Source:** Commit-message`); never re-ask or guess. Trigger when scope/evidence/purpose/type is unclear (never default to `chore`), multiple types or unrelated themes mix, audience or breaking status is unclear, or changelog need is unclear (skip changelog ask if user said "release" or "no changelog", or under `/evolve` Commit Stop unless the packet is a release).
 
 Never Grill Me to shorten a message; rich evidence requires rich content.
 
 ## Stage 4 — Write Message
 
-Overwrite `commit_message.md` (raw message only: no wrapper title, YAML, or label; trailing newline; English; wrap body ~72 chars except URLs and fenced examples).
+Overwrite `commit_message.md` (or `evolve/<packet>/commit_message.md` under `/evolve` Commit Stop; raw message only: no wrapper title, YAML, or label; trailing newline; English; wrap body ~72 chars except URLs and fenced examples). Follow `tech-docs.md` § No history: zero dates, clock/relative times, weekdays, person/account/machine/e-mail names, or workflow decision history.
 
 ### Type (closed set)
 
@@ -82,7 +82,7 @@ Ensure a reader who did not see the diff can run the new command, call the new A
 
 Write from the affected user/caller/operator seat ("you", "callers", "operators"). Name internals only when contributors are the audience and internals are the product.
 
-**Ban list:** file/hunk lists, "N files changed", test counts/coverage/CI green, step/finding/issue/plan IDs, `Closes #…`, `Co-authored-by`, `feat(area):`, "this commit"/"changes include"/"updated X"/"addressed review", `WIP`, `misc`, nameless slogans, secrets/PII.
+**Ban list:** dates, clock/relative times, weekdays, person/account/machine/e-mail names, gate/stage/step/card/plan/finding/issue IDs, "who asked" or appended corrections, file/hunk lists, "N files changed", test counts/coverage/CI green, `Closes #…`, `Co-authored-by`, `feat(area):`, "this commit"/"changes include"/"updated X"/"addressed review", `WIP`, `misc`, nameless slogans, secrets/PII.
 
 ### Examples
 
@@ -160,6 +160,6 @@ Chat: subject line, artifact path, changelog path if Stage 5 ran (never paste bo
 |------|--------|
 | Scope | {confirmed scope} |
 | Type | {type}{! if breaking} |
-| Artifact | `commit_message.md` |
+| Artifact | `commit_message.md` (or `evolve/<packet>/commit_message.md`) |
 | Changelog | `CHANGELOG.md` · skipped |
 | Goal | Message complete / Blocked (Grill Me) |

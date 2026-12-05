@@ -120,7 +120,7 @@ Problem-world facts true even if rewritten.
 
 ## Rules
 ### {Rule name}
-{1–2 sentences.} **Source:** {user answer / requirement / spec link}. **Enforced in:** `{symbol}`.
+{1–2 sentences.} **Source:** {role, requirement, or spec link — never when}. **Enforced in:** `{symbol}`.
 
 ## External facts
 | Fact | Source |
@@ -130,7 +130,7 @@ Problem-world facts true even if rewritten.
 
 ## docs/decisions/{slug}.md
 
-One decision per file (ADR); no dates in body (git tracks them); superseded records stay and link successor. State rationale and outcome directly (forbidden citations: `tech-docs.md` § Doc set).
+One decision per file (ADR); zero dates, times, person names, or decision history (`tech-docs.md` § No history; git tracks when and who); superseded records stay and link successor. State rationale and outcome directly (forbidden citations: `tech-docs.md` § Doc set).
 
 ```markdown
 # Decision — {decision in a few words}
@@ -178,7 +178,6 @@ commit_message.md
 # /.claude/
 # /.cursor/
 # /.github/copilot-instructions.md
-# /.github/prompts/
 # /.github/skills/
 # /AGENTS.md
 # /CLAUDE.md
@@ -217,7 +216,7 @@ Right: Plan moving validation from Cli to Import gets one Before/After component
 ```
 
 **SVG rules:**
-- Save in `docs/images/<slug>.svg` (outside `docs/`: `plans/plans_<slug>_<name>.svg`, `reviews/review_<slug>_<name>.svg`, `reviews/delta_<slug>_components.svg`, `reviews/briefing_<slug>_<name>.svg`, `illustrations/<slug>.svg`). Embed relative: `![{one-sentence alt}](images/<slug>.svg)` followed by `Mirrors: [`ImportCommand`](../src/Import/ImportCommand.cs).`
+- Save in `docs/images/<slug>.svg` (outside `docs/`: `evolve/<packet>/delta_components.svg`, `evolve/<packet>/briefing_<name>.svg`, `plans/plans_<slug>_<name>.svg`, `reviews/review_<slug>_<name>.svg`, `reviews/delta_<slug>_components.svg`, `reviews/briefing_<slug>_<name>.svg`, `illustrations/<slug>.svg`). Embed relative: `![{one-sentence alt}](images/<slug>.svg)` followed by `Mirrors: [`ImportCommand`](../src/Import/ImportCommand.cs).`
 - Write by hand; never add a generator/script/package (Section 4.7).
 - Use `viewBox` width ≤ 800, no fixed `width`/`height`, `<title>` + `<desc>`, `<text>` ≥ 14 units, copyright comment (`<!-- {COPYRIGHT} -->`).
 - ❗ Treat SVG as active content: forbid `<script>`, `<foreignObject>`, event attributes, external `href`, `@import`, and embedded rasters.

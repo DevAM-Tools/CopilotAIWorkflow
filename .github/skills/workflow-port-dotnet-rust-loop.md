@@ -85,7 +85,7 @@ When every assembly unit is done or blocked:
 
 ## Final Report (on stop)
 
-- **Complete:** start `workflow-port-dotnet-rust.md` Phase 3.
+- **Complete:** start `workflow-port-dotnet-rust.md` Phase 3 (or hand recovered areas to `/evolve` per `workflow-port-dotnet-rust.md` §7 so `evolve/state.md` owns build status).
 - **Waiting:** list every open `BL-*` (question, options, held rows); resume after human answers in `BLOCKERS.md`.
 - **Stopped (error):** cause, last consistent `STATUS.md`, repro command.
 

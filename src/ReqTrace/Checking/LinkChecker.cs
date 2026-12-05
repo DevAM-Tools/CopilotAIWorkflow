@@ -146,7 +146,11 @@ internal static class LinkChecker
         }
     }
 
-    /// <summary>Decides whether a gap blocks: only when its entry is new or changed since the accepted state.</summary>
+    /// <summary>
+    /// Decides whether a gap blocks: <see cref="ProofState.Planned"/> entries always report expected open gaps;
+    /// <see cref="ProofState.Due"/> entries block unless they hold an accepted gap reason (or a legacy v1 row) with
+    /// an unchanged fingerprint.
+    /// </summary>
     /// <param name="accepted">The accepted state, or null.</param>
     /// <param name="id">The entry ID.</param>
     /// <param name="hash">Its current fingerprint.</param>
@@ -158,8 +162,26 @@ internal static class LinkChecker
             return Severity.OpenGap;
         }
 
-        return accepted.TryGetValue(id, out LockEntry? entry)
-            && string.Equals(entry.Hash, hash, StringComparison.Ordinal)
+        if (!accepted.TryGetValue(id, out LockEntry? entry))
+        {
+            return Severity.Error;
+        }
+
+        if (entry.ProofState == ProofState.Planned)
+        {
+            return string.Equals(entry.Hash, hash, StringComparison.Ordinal)
+                ? Severity.OpenGap
+                : Severity.Error;
+        }
+
+        if (entry.IsLegacyV1)
+        {
+            return string.Equals(entry.Hash, hash, StringComparison.Ordinal)
+                ? Severity.OpenGap
+                : Severity.Error;
+        }
+
+        return entry.GapReason.Length > 0 && string.Equals(entry.Hash, hash, StringComparison.Ordinal)
             ? Severity.OpenGap
             : Severity.Error;
     }

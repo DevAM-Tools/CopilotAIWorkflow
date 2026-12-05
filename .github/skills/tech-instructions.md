@@ -1,14 +1,14 @@
 # Instruction and Skill Authoring
 
-Load when `.github/copilot-instructions.md`, `.github/skills/**`, `.github/prompts/**`, `.cursor/**`, `.claude/skills/**`, `.agents/**`, `AGENTS.md`, `CLAUDE.md`, or `custom_instructions.md` is in scope.
+Load when `.github/copilot-instructions.md`, `.github/skills/**`, `.cursor/**`, `.claude/skills/**`, `.agents/**`, `AGENTS.md`, `CLAUDE.md`, or `custom_instructions.md` is in scope.
 
 The reader is an agent, sometimes a weak one with 100k tokens. Every token is paid on every load. Quality beats length: never shorten text if it degrades agent behavior.
 
 ## Rules
 
 - Write short, imperative English — one rule per bullet (`Do X.` · `Never X.`).
-- Mark with ❗ sparingly (target ≤ 15 in `copilot-instructions.md`, ≤ 3–6 per large skill, 0–2 in small/template files) and only when a rule meets at least one criterion AND is not already enforced by a compiler/analyzer or marked ❗ in `copilot-instructions.md`:
-  1. Irreversible harm, security, or host boundary (git write, outside workspace, secret leak, unapproved dependency, host mutation, `unsafe`/silent-truncate bypass).
+- Mark with ❗ sparingly (target ≤ 15 in `copilot-instructions.md`, ≤ 3–6 per large skill, 0–2 in small/template files; reserve ❗❗ exclusively for absolute irreversible external-publishing stops in `copilot-instructions.md`) and only when a rule meets at least one criterion AND is not already enforced by a compiler/analyzer or marked ❗ in `copilot-instructions.md`:
+  1. Irreversible harm, security, or host boundary (git write, unapproved publishing, outside workspace, secret leak, unapproved dependency, host mutation, `unsafe`/silent-truncate bypass).
   2. Hard workflow or human gate (explicit approval, mandatory read-before-edit, read-only workflow boundary, no false "done").
   3. Frequent silent agent shortcut uncaught by compilers (deleting/weakening tests, gaming markers, stubs as done, working from memory, treating exit 2 / 0 tests as pass, stopping on trivia).
 - State the observable: what exists, where, in what form. Ban uncheckable adjectives ("clean", "robust", "good").
@@ -41,10 +41,10 @@ Right: | Repo | Section 4.7: OS/CPU matrix; UTF-8 console; Debug = Release; line
 - Keep intent, top-level ❗ gates, and routers in `copilot-instructions.md`; put mechanisms in trigger-loaded skills.
 - Structure workflow skills as: purpose, load trigger, stage order, stages, completion.
 - ❗ Name every required skill in the stage that uses it (`Read x.md now.`); implied loads from distant tables get forgotten.
-- Move templates into companion skills loaded at the writing stage (`workflow-plan-templates.md`, `workflow-review-templates.md`).
+- Move templates into companion skills loaded at the writing stage (`workflow-plan-templates.md`, `workflow-review-templates.md`, `workflow-evolve-templates.md`).
 - Move implementation into a package/project (cite in one bullet) and rationale into a decision record.
 - Limit pointer files to name, short trigger-focused `description` (~100–160 chars), argument hint, and read list.
-- Cite repository files in `SKILL.md`, `.cursor/commands/*.md`, `.agents/rules/*.md`, and `.cursor/rules/*.mdc` as repo-root paths in backticks (`.github/copilot-instructions.md`), never `../`. Keep `[...](../...)` links inside `.github/prompts/*.prompt.md`.
+- Cite repository files in `SKILL.md`, `.cursor/commands/*.md`, `.agents/rules/*.md`, and `.cursor/rules/*.mdc` as repo-root paths in backticks (`.github/copilot-instructions.md`), never `../`.
 - Keep [`.agents/skills/repo-workflow/SKILL.md`](../../.agents/skills/repo-workflow/SKILL.md) pointed at Sections 3 and 6.
 - Keep [`.agents/skills.json`](../../.agents/skills.json) listing `.claude/skills` for Antigravity; never copy pointers into `.agents/skills/` (causes duplicates) and never create `.agents/workflows/` (deprecated).
 - ❗ Never inline `copilot-instructions.md` into an Antigravity rule via `@[label](path)` — Antigravity silently truncates rules over 24,000 bytes. Point to it instead.
@@ -88,27 +88,27 @@ Files below change together; nothing compiles them. Skill names below live under
 
 | When you | Also update |
 |----------|-------------|
-| Add, rename, or remove a workflow | `workflow-<name>.md` · `.claude/skills/workflow-<name>/SKILL.md` · `.cursor/commands/<name>.md` · `.github/prompts/<Name>.prompt.md` · `copilot-instructions.md` §1 & §6 · `.cursor/rules/copilot-ai-workflow.mdc` · `.agents/rules/copilot-ai-workflow.md` · `AGENTS.md` · `CLAUDE.md` · `README.md` (phases, structure, skills, overview, Cursor) · `CHANGELOG.md` |
+| Add, rename, or remove a workflow | `workflow-<name>.md` · `.claude/skills/workflow-<name>/SKILL.md` · `.cursor/commands/<name>.md` · `copilot-instructions.md` §1 & §6 · `.cursor/rules/copilot-ai-workflow.mdc` · `.agents/rules/copilot-ai-workflow.md` · `AGENTS.md` · `CLAUDE.md` · `README.md` (phases, structure, skills, overview, Cursor) · `CHANGELOG.md` |
 | Add, rename, or remove a tech skill | `tech-<name>.md` · `.claude/skills/tech-<name>/SKILL.md` · `copilot-instructions.md` §3 · `README.md` On-Demand skills · `AGENTS.md` · `CHANGELOG.md` |
 | Add/change an agent tool entry | Tool entry files · `copilot-instructions.md` §3 · `tech-instructions.md` trigger & § Structure · `.claude/skills/tech-instructions/SKILL.md` · `AGENTS.md` · `README.md` (intro, structure, SSOT, precedence, usage, Adopting) · `docs/architecture.md` (Overview, § Tool pointers) · `docs/decisions/evolve-builder.md` · `tech-playwright.md` § Integrated browser & IDE debug & pointer · `CHANGELOG.md` |
-| Change a workflow description | `.claude/skills/*/SKILL.md` · `.github/prompts/*` · `README.md` Workflow overview |
+| Change a workflow description | `.claude/skills/*/SKILL.md` · `README.md` Workflow overview |
 | Rename a cited stage | Grep old name in `.github/`, `README.md`, `CHANGELOG.md` |
 | Add a term | `copilot-instructions.md` §5.1 |
 | Change Shared Block / Summary | `workflow-implement.md` and companion template skills |
-| Change run report (`tech-reporting.md`) | `workflow-implement.md` Stage 6 & § Review until clean · `workflow-docs-repair.md` · `workflow-port-dotnet-rust-loop.md` · `workflow-evolve.md` · `workflow-dream.md` |
+| Change run report (`tech-reporting.md`) | `workflow-implement.md` Stage 6 & § Review until clean · `workflow-docs-repair.md` · `workflow-port-dotnet-rust-loop.md` · `workflow-evolve.md` |
 | Change doc set or doc sections | `tech-docs.md` § Doc set · `tech-docs-templates.md` · `workflow-docs-repair.md` · `workflow-review.md` § Docs |
 | Change test layers / Code tests ledger | `tech-test.md` § Two layers, § Code tests · `tech-spec.md` § Test card · `workflow-implement.md` Stage 2 item 3, Stage 3 · `workflow-evolve.md` Stage 4, § Builder · `workflow-review.md` § Tests · `copilot-instructions.md` §4.5 |
-| Change spec format / integrity check | `tech-spec.md` · `tech-reqtrace.md` · `workflow-requirements.md` · `workflow-plan-templates.md` · `workflow-dream.md` · `workflow-review.md` § Trace |
+| Change spec format / integrity check | `tech-spec.md` · `tech-reqtrace.md` · `workflow-requirements.md` · `workflow-plan-templates.md` · `workflow-review.md` § Trace |
 | Change `reqtrace` CLI / rule / output | `src/ReqTrace/` · `docs/agents.md` · `tech-reqtrace.md` · `src/ReqTrace/PACKAGE_README.md` |
-| Change when `accept` runs | `tech-reqtrace.md` § When to run what, § Accept · `workflow-requirements.md` · `workflow-plan.md` · `workflow-implement.md` Stage 6 · `workflow-evolve.md` Gate A & B |
-| Change gate or `evolve/state.md` | `workflow-evolve.md` · `workflow-dream.md` · `tech-reporting.md` · `tech-spec.md` · `tech-docs.md` · §5.1 · `.gitignore` · `README.md` |
+| Change when `accept` runs | `tech-reqtrace.md` § When to run what, § Accept · `workflow-requirements.md` · `workflow-plan.md` · `workflow-implement.md` Stage 6 · `workflow-evolve.md` Spec Gate & Release Gate |
+| Change gate or `evolve/state.md` | `workflow-evolve.md` · `workflow-evolve-templates.md` · `tech-reporting.md` · `tech-spec.md` · `tech-docs.md` · §5.1 · `.gitignore` · `README.md` |
 | Change progress note field/point | `tech-reporting.md` § Progress note · `workflow-implement.md` Stage 2 item 12 · `workflow-evolve.md` · §5.1 |
 | Change breakpoint | `tech-web.md` · `tech-playwright.md` |
 | Change tooltip open/close | `tech-web.md` § Icons and tooltips · `tech-playwright.md` § Specs · `workflow-review.md` **UI** hunt |
 | Change density, targets, color bounds | `tech-web.md` § Density, § Visual language · `tech-playwright.md` § Specs |
-| Change host-effect class, resource budget, or opt-in | `tech-test.md` § Host safety · `tech-tunit.md` · `tech-pytest.md` · `tech-rust-test.md` · `tech-playwright.md` · `tech-flet.md` · `workflow-plan.md` Stage 3, 6, 7 · `workflow-evolve.md` Stage 2, Gate A, Stage 4, § Builder · `workflow-implement.md` Stage 2 items 3, 9 · `workflow-review.md` § Tests · `tech-reporting.md` § Spec delta · `copilot-instructions.md` §4.5, §5.1 |
+| Change host-effect class, resource budget, or opt-in | `tech-test.md` § Host safety · `tech-tunit.md` · `tech-pytest.md` · `tech-rust-test.md` · `tech-playwright.md` · `tech-flet.md` · `workflow-plan.md` Stage 3, 6, 7 · `workflow-evolve.md` Stage 2, Spec Gate, Stage 4, § Builder · `workflow-implement.md` Stage 2 items 3, 9 · `workflow-review.md` § Tests · `tech-reporting.md` § Spec delta · `copilot-instructions.md` §4.5, §5.1 |
 | Change Step check, Start lists, Undo, or Fresh context | `copilot-instructions.md` §4.14, §5.1 · `workflow-review.md` · `workflow-implement.md` · `workflow-evolve.md` · `workflow-council.md` · `README.md` |
-| Change diagram form or SVG rules | `copilot-instructions.md` §4.6 · `tech-docs.md` · `tech-docs-templates.md` · `tech-reporting.md` · `workflow-plan-templates.md` · `workflow-review-templates.md` · `workflow-illustrate.md` · `workflow-evolve.md` · `workflow-dream.md` |
+| Change diagram form or SVG rules | `copilot-instructions.md` §4.6 · `tech-docs.md` · `tech-docs-templates.md` · `tech-reporting.md` · `workflow-plan-templates.md` · `workflow-review-templates.md` · `workflow-illustrate.md` · `workflow-evolve.md` |
 
 ## Review
 
